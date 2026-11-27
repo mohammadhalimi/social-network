@@ -20,6 +20,7 @@ import { startStoryCleanupJob } from './jobs/storyCleanupJob';
 import { userResolvers } from './graphql/resolvers/user.resolvers';
 import { postResolvers } from './graphql/resolvers/post.resolvers';
 import { storyResolvers } from './graphql/resolvers/story.resolvers';
+import { chatResolvers } from './graphql/resolvers/chat.resolvers';
 import { notificationTypeDefs } from './graphql/schema/notification.schema';
 import { savedPostResolvers } from './graphql/resolvers/post/saved-post.resolvers';
 import { notificationResolvers } from './graphql/resolvers/notification.resolvers';
@@ -49,14 +50,16 @@ const resolvers = {
     ...postResolvers.Query,
     ...storyResolvers.Query,
     ...notificationResolvers.Query,
-    ...savedPostResolvers.Query
+    ...savedPostResolvers.Query,
+    ...chatResolvers.Query,
   },
   Mutation: {
     ...userResolvers.Mutation,
     ...postResolvers.Mutation,
     ...storyResolvers.Mutation,
     ...notificationResolvers.Mutation,
-    ...savedPostResolvers.Mutation
+    ...savedPostResolvers.Mutation,
+    ...chatResolvers.Mutation,
   },
 };
 

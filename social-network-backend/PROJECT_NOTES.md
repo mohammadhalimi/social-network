@@ -341,6 +341,12 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 ### Jobs (Cross-Cutting)
 - [x] storyCleanupJob — hourly + on startup
 
+### Chat (Backend)
+- [x] startPrivateChat
+- [x] sendMessage, editMessage, deleteMessage
+- [x] blockUser, unblockUser
+- [x] getConversations, getMessages
+
 ## Tests Written
 
 ### Services
@@ -534,8 +540,9 @@ Future Features
 □ Direct Messages
 □ Groups
 ## Last Updated
-2026-11-27 — Started Chat & Messaging feature (Database):
-  - Added `Conversation`, `ConversationParticipant`, `Message`, `GroupInfo`, `Block` models.
-  - Added enums `ConversationType`, `ParticipantRole`, `MessageType`.
-  - Added relations to `User` (`conversations`, `messages`, `blocksInitiated`, `blocksReceived`).
-  - Run migration `add_chat_models_v2`.
+2026-11-27 — Added Chat GraphQL API (Backend):
+  - Created `chat.schema.ts` (types: Conversation, Message, GroupInfo, Block).
+  - Created `chat.service.ts` (startPrivateChat, sendMessage, editMessage, deleteMessage, blockUser).
+  - Created `chat.queries.ts` & `chat.mutations.ts`.
+  - Created `chat.resolvers.ts` (wiring).
+  - Wired `chatResolvers` and `chatTypeDefs` to `src/index.ts`.
