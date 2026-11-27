@@ -2,6 +2,7 @@
 import { ChatService } from '../../../modules/chat/chat.service';
 import { requireAuth } from '../try-catch/requireAuth';
 import { mapUser } from '../helpers/mapUser';
+// import { getIO } from '../../../socket'; // ✅ بعداً برای Socket فعال می‌کنیم
 
 const chatService = new ChatService();
 
@@ -15,12 +16,18 @@ export const chatMutations = {
             message: 'چت ایجاد شد.',
             conversation: {
                 ...conversation,
+                createdAt: new Date(conversation.createdAt).toISOString(), // ✅ اضافه شد
+                updatedAt: new Date(conversation.updatedAt).toISOString(), // ✅ اضافه شد
                 participants: conversation.participants.map((p: any) => ({
                     ...p,
                     user: mapUser(p.user)
                 })),
                 lastMessage: conversation.lastMessage
-                    ? { ...conversation.lastMessage, sender: mapUser(conversation.lastMessage.sender) }
+                    ? { 
+                        ...conversation.lastMessage, 
+                        createdAt: new Date(conversation.lastMessage.createdAt).toISOString(), // ✅
+                        sender: mapUser(conversation.lastMessage.sender) 
+                      }
                     : null,
                 unreadCount: 0,
             }
@@ -31,10 +38,19 @@ export const chatMutations = {
         const userId = requireAuth(context);
         const message = await chatService.sendMessage(conversationId, userId, content, mediaUrl, type);
 
+        // ✅ بعداً برای سوکت اضافه می‌کنیم
+        // const io = getIO();
+        // io.to(`conversation:${conversationId}`).emit('chat:newMessage', formattedMessage);
+
         return {
             success: true,
             message: 'پیام ارسال شد.',
-            messageData: { ...message, sender: mapUser(message.sender) }
+            messageData: {
+                ...message,
+                createdAt: new Date(message.createdAt).toISOString(),
+                editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
+                sender: mapUser(message.sender)
+            }
         };
     },
 
@@ -45,7 +61,12 @@ export const chatMutations = {
         return {
             success: true,
             message: 'پیام ویرایش شد.',
-            messageData: { ...message, sender: mapUser(message.sender) }
+            messageData: {
+                ...message,
+                createdAt: new Date(message.createdAt).toISOString(),
+                editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
+                sender: mapUser(message.sender)
+            }
         };
     },
 
@@ -56,7 +77,12 @@ export const chatMutations = {
         return {
             success: true,
             message: 'پیام حذف شد.',
-            messageData: { ...message, sender: mapUser(message.sender) }
+            messageData: {
+                ...message,
+                createdAt: new Date(message.createdAt).toISOString(),
+                editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
+                sender: mapUser(message.sender)
+            }
         };
     },
 

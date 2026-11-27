@@ -11,6 +11,7 @@ import { initializeSocket } from './socket';
 import uploadRoutes from './routes/upload.route';
 import postsRoutes from './routes/post-media.route';
 import storyMediaRoutes from './routes/story-media.route';
+import { chatTypeDefs } from './graphql/schema/chat.schema';
 import { postTypeDefs } from './graphql/schema/post.schema';
 import { userTypeDefs } from './graphql/schema/user.schema';
 import { createHandler } from 'graphql-http/lib/use/express';
@@ -37,6 +38,7 @@ const typeDefs = `
   ${postTypeDefs}
   ${storyTypeDefs}
   ${notificationTypeDefs}
+  ${chatTypeDefs }
   type Query {
     _empty: String
    

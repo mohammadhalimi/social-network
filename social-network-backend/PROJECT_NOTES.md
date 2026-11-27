@@ -540,9 +540,7 @@ Future Features
 □ Direct Messages
 □ Groups
 ## Last Updated
-2026-11-27 — Added Chat GraphQL API (Backend):
-  - Created `chat.schema.ts` (types: Conversation, Message, GroupInfo, Block).
-  - Created `chat.service.ts` (startPrivateChat, sendMessage, editMessage, deleteMessage, blockUser).
-  - Created `chat.queries.ts` & `chat.mutations.ts`.
-  - Created `chat.resolvers.ts` (wiring).
-  - Wired `chatResolvers` and `chatTypeDefs` to `src/index.ts`.
+2026-11-27 — Fixed date serialization in Chat Resolvers:
+  - Converted `createdAt` and `updatedAt` to ISO strings in `getConversations`.
+  - Converted `createdAt` and `updatedAt` to ISO strings in `startPrivateChat`.
+  - Converted `createdAt` and `editedAt` to ISO strings in `sendMessage`, `editMessage`, `deleteMessage`.

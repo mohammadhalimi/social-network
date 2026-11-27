@@ -23,12 +23,16 @@ export const chatQueries = {
 
         return conversations.map((conv: any) => ({
             ...conv,
+            createdAt: new Date(conv.createdAt).toISOString(), // ✅ این خط
+            updatedAt: new Date(conv.updatedAt).toISOString(), // ✅ و این خط
             participants: conv.participants.map((p: any) => ({
                 ...p,
                 user: mapUser(p.user)
             })),
             lastMessage: conv.lastMessage ? {
                 ...conv.lastMessage,
+                createdAt: new Date(conv.lastMessage.createdAt).toISOString(),
+                editedAt: conv.lastMessage.editedAt ? new Date(conv.lastMessage.editedAt).toISOString() : null,
                 sender: mapUser(conv.lastMessage.sender)
             } : null,
             unreadCount: 0,
@@ -53,6 +57,8 @@ export const chatQueries = {
 
         return messages.map((msg: any) => ({
             ...msg,
+            createdAt: new Date(msg.createdAt).toISOString(), // ✅ تبدیل به ISO
+            editedAt: msg.editedAt ? new Date(msg.editedAt).toISOString() : null, // ✅
             sender: mapUser(msg.sender)
         }));
     },
