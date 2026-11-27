@@ -251,6 +251,23 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - Fields: id, userId, postId, createdAt
 - Unique: [userId, postId]
 - Index: [userId, createdAt]
+### Conversation
+- Fields: id, type, lastMessageId, createdAt, updatedAt
+- Relations: participants, messages, lastMessage, groupInfo
+
+### ConversationParticipant
+- Fields: id, conversationId, userId, role, canAddMembers, isDeleted, joinedAt
+- Unique: [conversationId, userId]
+
+### Message
+- Fields: id, conversationId, senderId, content, mediaUrl, type, createdAt, isDeleted, isEdited, editedAt
+
+### GroupInfo
+- Fields: id, conversationId, name, avatar, description
+
+### Block
+- Fields: id, blockerId, blockedId, createdAt
+- Unique: [blockerId, blockedId]
 
 ## Implemented Features
 
@@ -517,9 +534,8 @@ Future Features
 □ Direct Messages
 □ Groups
 ## Last Updated
-2026-11-10 — Completed Saved Posts tests (Backend):
-  - `saved-post.service.test.ts` (4 tests, 100% coverage).
-  - `saved-post.resolvers.test.ts` (6 tests).
-  - Updated `post.queries.test.ts` (14 tests) with `savedBy` includes.
-  - Updated `post.mutations.test.ts` (8 tests) with `savedBy` includes.
-  - Updated `formatPost.test.ts` with `isSaved`.
+2026-11-27 — Started Chat & Messaging feature (Database):
+  - Added `Conversation`, `ConversationParticipant`, `Message`, `GroupInfo`, `Block` models.
+  - Added enums `ConversationType`, `ParticipantRole`, `MessageType`.
+  - Added relations to `User` (`conversations`, `messages`, `blocksInitiated`, `blocksReceived`).
+  - Run migration `add_chat_models_v2`.
