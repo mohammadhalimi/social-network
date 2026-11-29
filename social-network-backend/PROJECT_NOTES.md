@@ -445,6 +445,11 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 
 ## Key Implementation Details
 
+### Chat (Real-time)
+- `chat:join` / `chat:leave`: join/leave a conversation room.
+- `chat:newMessage`: emitted by backend, listened by frontend.
+- `getIO()`: helper to access Socket.IO instance from resolvers.
+
 ### Saved Posts
 - `isSaved` field computed from `savedBy: { where: { userId } }` in Prisma.
 - `toggleSavePost` uses `SavedPostService` to create/delete records.
@@ -540,7 +545,8 @@ Future Features
 □ Direct Messages
 □ Groups
 ## Last Updated
-2026-11-27 — Fixed date serialization in Chat Resolvers:
-  - Converted `createdAt` and `updatedAt` to ISO strings in `getConversations`.
-  - Converted `createdAt` and `updatedAt` to ISO strings in `startPrivateChat`.
-  - Converted `createdAt` and `editedAt` to ISO strings in `sendMessage`, `editMessage`, `deleteMessage`.
+2026-11-29 — Completed Chat Real-time (Socket.IO):
+  - Added `getIO` helper to `socket/index.ts`.
+  - Added `chat:join` and `chat:leave` socket events.
+  - `sendMessage` mutation now emits `chat:newMessage` to the conversation room.
+  - Tested real-time message delivery between two browser tabs.

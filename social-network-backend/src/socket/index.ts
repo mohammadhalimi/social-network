@@ -47,6 +47,15 @@ export function initializeSocket(httpServer: HTTPServer) {
 
         console.log(`🔌 کاربر ${userId} به سوکت متصل شد (socket: ${socket.id})`);
 
+        // ✅ رویدادهای چت
+        socket.on('chat:join', (conversationId: string) => {
+            socket.join(`conversation:${conversationId}`);
+        });
+
+        socket.on('chat:leave', (conversationId: string) => {
+            socket.leave(`conversation:${conversationId}`);
+        });
+
         socket.on('disconnect', () => {
             // ✅ تغییر ۳: فقط socket.id فعلی را حذف کن، نه کل کاربر
             const sockets = userSocketMap.get(userId!);
@@ -76,4 +85,10 @@ export function emitToUser(userId: string, event: string, payload: any) {
             io.to(socketId).emit(event, payload);
         });
     }
+}
+
+// ✅ تابع جدید برای دسترسی به io در Resolverها
+export function getIO(): SocketIOServer {
+    if (!io) throw new Error('Socket.IO not initialized');
+    return io;
 }

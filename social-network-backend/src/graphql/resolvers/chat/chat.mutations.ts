@@ -1,8 +1,7 @@
-// src/graphql/resolvers/chat/chat.mutations.ts
-import { ChatService } from '../../../modules/chat/chat.service';
-import { requireAuth } from '../try-catch/requireAuth';
+import { getIO } from '../../../socket';
 import { mapUser } from '../helpers/mapUser';
-// import { getIO } from '../../../socket'; // ✅ بعداً برای Socket فعال می‌کنیم
+import { requireAuth } from '../try-catch/requireAuth';
+import { ChatService } from '../../../modules/chat/chat.service';
 
 const chatService = new ChatService();
 
@@ -23,11 +22,11 @@ export const chatMutations = {
                     user: mapUser(p.user)
                 })),
                 lastMessage: conversation.lastMessage
-                    ? { 
-                        ...conversation.lastMessage, 
+                    ? {
+                        ...conversation.lastMessage,
                         createdAt: new Date(conversation.lastMessage.createdAt).toISOString(), // ✅
-                        sender: mapUser(conversation.lastMessage.sender) 
-                      }
+                        sender: mapUser(conversation.lastMessage.sender)
+                    }
                     : null,
                 unreadCount: 0,
             }
@@ -38,19 +37,28 @@ export const chatMutations = {
         const userId = requireAuth(context);
         const message = await chatService.sendMessage(conversationId, userId, content, mediaUrl, type);
 
-        // ✅ بعداً برای سوکت اضافه می‌کنیم
-        // const io = getIO();
-        // io.to(`conversation:${conversationId}`).emit('chat:newMessage', formattedMessage);
+        const formattedMessage = {
+            ...message,
+            createdAt: new Date(message.createdAt).toISOString(),
+            editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
+            sender: mapUser(message.sender)
+        };
+
+        // ✅ ارسال پیام به همه شرکت‌کننده‌های چت از طریق Socket
+        try {
+            const io = getIO();
+            io.to(`conversation:${conversationId}`).emit('chat:newMessage', {
+                conversationId,
+                message: formattedMessage
+            });
+        } catch (err) {
+            console.error('Socket error:', err);
+        }
 
         return {
             success: true,
             message: 'پیام ارسال شد.',
-            messageData: {
-                ...message,
-                createdAt: new Date(message.createdAt).toISOString(),
-                editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
-                sender: mapUser(message.sender)
-            }
+            messageData: formattedMessage
         };
     },
 
