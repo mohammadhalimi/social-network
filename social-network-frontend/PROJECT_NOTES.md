@@ -424,10 +424,10 @@ Future Features
 □ Groups
 
 ## Last Updated
-2026-11-20 — Added tests for `BottomNav` (Mobile):
-  - Added `BottomNav.test.tsx` (25 tests).
-  - Covered render conditions: hidden on `/auth/*` routes and for guests.
-  - Covered active tab state for each route (exact path matching).
-  - Covered unread notifications badge, including boundary values (9 ← `9`, 10 ← `9+`).
-  - Covered avatar rendering: image, first-letter fallback, and `👤` fallback.
-  - Used typed mocks (`jest.mocked`) for `usePathname`, `useAppSelector`, and `useNotifications`.
+2026-11-29 — Added Chat UI (Frontend - Text & Real-time):
+  - Added `chat.queries.ts` (types + queries + mutations).
+  - Created `/messages` page (conversation list).
+  - Created `/messages/[id]` page (chat room).
+  - Created `MessageList`, `MessageBubble`, `MessageInput` components.
+  - Added "ارسال پیام" (Start Chat) button to user profiles.
+  - Integrated Socket.IO (`chat:join`, `chat:leave`, `chat:newMessage`).

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+
 import { ProfileUser } from './types';
+import { useEffect, useState } from 'react';
 import { ProfileInfo } from './ProfileInfo';
 import { useQuery } from '@apollo/client/react';
 import { ProfileHeader } from './ProfileHeader';
@@ -28,6 +29,7 @@ export const UserProfileContent = ({ user, avatarUrl }: UserProfileContentProps)
     const [followStatus, setFollowStatus] = useState<FollowState>(
         user.isFollowRequestPending ? 'pending' : user.isFollowing ? 'following' : 'not-following'
     );
+
     const currentUser = useAppSelector(state => state.auth.user);
     const isOwner = currentUser?.id === user.id;
 

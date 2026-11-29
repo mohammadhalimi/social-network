@@ -1,0 +1,318 @@
+// app/graphql/chat.queries.ts
+import { gql } from '@apollo/client';
+import { TypedDocumentNode } from '@graphql-typed-document-node/core';
+
+// =============================================
+// ✅ Types & Interfaces
+// =============================================
+
+export type ConversationType = 'PRIVATE' | 'GROUP';
+export type ParticipantRole = 'OWNER' | 'ADMIN' | 'MEMBER';
+export type MessageType = 'TEXT' | 'IMAGE' | 'VIDEO' | 'VOICE';
+
+export interface IChatUser {
+    id: string;
+    username: string;
+    fullName: string;
+    avatar: string | null;
+}
+
+export interface IMessage {
+    id: string;
+    content: string | null;
+    mediaUrl: string | null;
+    type: MessageType;
+    createdAt: string;
+    isDeleted: boolean;
+    isEdited: boolean;
+    editedAt: string | null;
+    sender: IChatUser;
+}
+
+export interface IConversationParticipant {
+    id: string;
+    user: IChatUser;
+    role: ParticipantRole;
+    canAddMembers: boolean;
+}
+
+export interface IGroupInfo {
+    id: string;
+    name: string;
+    avatar: string | null;
+    description: string | null;
+}
+
+export interface IConversation {
+    id: string;
+    type: ConversationType;
+    lastMessage: IMessage | null;
+    participants: IConversationParticipant[];
+    groupInfo: IGroupInfo | null;
+    createdAt: string;
+    updatedAt: string;
+    unreadCount: number;
+}
+
+// =============================================
+// ✅ Queries
+// =============================================
+
+export interface GetConversationsResponse {
+    getConversations: IConversation[];
+}
+
+export interface GetConversationsVariables {
+    limit?: number;
+    offset?: number;
+}
+
+export const GET_CONVERSATIONS: TypedDocumentNode<GetConversationsResponse, GetConversationsVariables> = gql`
+  query GetConversations($limit: Int, $offset: Int) {
+    getConversations(limit: $limit, offset: $offset) {
+      id
+      type
+      createdAt
+      updatedAt
+      unreadCount
+      lastMessage {
+        id
+        content
+        type
+        createdAt
+        sender {
+          id
+          username
+          fullName
+          avatar
+        }
+      }
+      participants {
+        id
+        role
+        canAddMembers
+        user {
+          id
+          username
+          fullName
+          avatar
+        }
+      }
+      groupInfo {
+        id
+        name
+        avatar
+        description
+      }
+    }
+  }
+`;
+
+export interface GetMessagesResponse {
+    getMessages: IMessage[];
+}
+
+export interface GetMessagesVariables {
+    conversationId: string;
+    limit?: number;
+    offset?: number;
+}
+
+export const GET_MESSAGES: TypedDocumentNode<GetMessagesResponse, GetMessagesVariables> = gql`
+  query GetMessages($conversationId: ID!, $limit: Int, $offset: Int) {
+    getMessages(conversationId: $conversationId, limit: $limit, offset: $offset) {
+      id
+      content
+      mediaUrl
+      type
+      createdAt
+      isDeleted
+      isEdited
+      editedAt
+      sender {
+        id
+        username
+        fullName
+        avatar
+      }
+    }
+  }
+`;
+
+// =============================================
+// ✅ Mutations
+// =============================================
+
+export interface StartPrivateChatResponse {
+    startPrivateChat: {
+        success: boolean;
+        message: string;
+        conversation: IConversation | null;
+    };
+}
+
+export interface StartPrivateChatVariables {
+    userId: string;
+}
+
+export const START_PRIVATE_CHAT: TypedDocumentNode<StartPrivateChatResponse, StartPrivateChatVariables> = gql`
+  mutation StartPrivateChat($userId: ID!) {
+    startPrivateChat(userId: $userId) {
+      success
+      message
+      conversation {
+        id
+        type
+        createdAt
+        updatedAt
+        unreadCount
+        lastMessage {
+          id
+          content
+          type
+          createdAt
+          sender {
+            id
+            username
+            fullName
+            avatar
+          }
+        }
+        participants {
+          id
+          role
+          canAddMembers
+          user {
+            id
+            username
+            fullName
+            avatar
+          }
+        }
+        groupInfo {
+          id
+          name
+          avatar
+          description
+        }
+      }
+    }
+  }
+`;
+
+export interface SendMessageResponse {
+    sendMessage: {
+        success: boolean;
+        message: string;
+        messageData: IMessage | null;
+    };
+}
+
+export interface SendMessageVariables {
+    conversationId: string;
+    content?: string;
+    mediaUrl?: string;
+    type: MessageType;
+}
+
+export const SEND_MESSAGE: TypedDocumentNode<SendMessageResponse, SendMessageVariables> = gql`
+  mutation SendMessage($conversationId: ID!, $content: String, $mediaUrl: String, $type: MessageType!) {
+    sendMessage(conversationId: $conversationId, content: $content, mediaUrl: $mediaUrl, type: $type) {
+      success
+      message
+      messageData {
+        id
+        content
+        mediaUrl
+        type
+        createdAt
+        isDeleted
+        isEdited
+        editedAt
+        sender {
+          id
+          username
+          fullName
+          avatar
+        }
+      }
+    }
+  }
+`;
+
+export interface EditMessageResponse {
+    editMessage: {
+        success: boolean;
+        message: string;
+        messageData: IMessage | null;
+    };
+}
+
+export interface EditMessageVariables {
+    messageId: string;
+    content: string;
+}
+
+export const EDIT_MESSAGE: TypedDocumentNode<EditMessageResponse, EditMessageVariables> = gql`
+  mutation EditMessage($messageId: ID!, $content: String!) {
+    editMessage(messageId: $messageId, content: $content) {
+      success
+      message
+      messageData {
+        id
+        content
+        isEdited
+        editedAt
+      }
+    }
+  }
+`;
+
+export interface DeleteMessageResponse {
+    deleteMessage: {
+        success: boolean;
+        message: string;
+        messageData: IMessage | null;
+    };
+}
+
+export interface DeleteMessageVariables {
+    messageId: string;
+}
+
+export const DELETE_MESSAGE: TypedDocumentNode<DeleteMessageResponse, DeleteMessageVariables> = gql`
+  mutation DeleteMessage($messageId: ID!) {
+    deleteMessage(messageId: $messageId) {
+      success
+      message
+      messageData {
+        id
+        isDeleted
+      }
+    }
+  }
+`;
+
+// =============================================
+// ✅ Block (اختیاری برای مرحله بعد)
+// =============================================
+
+export interface BlockUserResponse {
+    blockUser: {
+        success: boolean;
+        message: string;
+    };
+}
+
+export interface BlockUserVariables {
+    userId: string;
+}
+
+export const BLOCK_USER: TypedDocumentNode<BlockUserResponse, BlockUserVariables> = gql`
+  mutation BlockUser($userId: ID!) {
+    blockUser(userId: $userId) {
+      success
+      message
+    }
+  }
+`;

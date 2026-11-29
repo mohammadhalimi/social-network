@@ -8,7 +8,11 @@ import { StoryViewerModal } from '../story/StoryViewerModal';
 import { ProfileAvatar } from './ProfileHeader/ProfileAvatar';
 import { useProfileHeader } from './ProfileHeader/useProfileHeader';
 import { FollowButton } from '@/app/components/UserName/FollowButton';
-
+import { START_PRIVATE_CHAT } from '@/app/graphql/chat.queries';
+import { useMutation } from '@apollo/client/react';
+import { MessageCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 
 interface ProfileHeaderProps {
     user: ProfileUser;
@@ -52,7 +56,20 @@ export const ProfileHeader = ({
         canViewContent,
         avatarUrl
     });
-
+    const router = useRouter();
+    const [startChat, { loading: chatLoading }] = useMutation(START_PRIVATE_CHAT);
+    const handleStartChat = async () => {
+        try {
+            const { data } = await startChat({ variables: { userId: user.id } });
+            if (data?.startPrivateChat.success && data.startPrivateChat.conversation) {
+                router.push(`/messages/${data.startPrivateChat.conversation.id}`);
+            } else {
+                toast.error(data?.startPrivateChat.message || 'خطا در شروع چت');
+            }
+        } catch (err: any) {
+            toast.error(err.message || 'خطا در شروع چت');
+        }
+    };
     return (
         <>
             <div
@@ -132,13 +149,37 @@ export const ProfileHeader = ({
                         </div>
 
                         {!isOwner && (
-                            <FollowButton
-                                key={user.id}
-                                userId={user.id}
-                                initialIsFollowing={user.isFollowing}
-                                initialIsPending={user.isFollowRequestPending}
-                                onFollowChange={onFollowChange} 
-                            />
+                            <div className="flex items-center gap-2">
+                                <FollowButton
+                                    key={user.id}
+                                    userId={user.id}
+                                    initialIsFollowing={user.isFollowing}
+                                    initialIsPending={user.isFollowRequestPending}
+                                    onFollowChange={onFollowChange}
+                                />
+                                <button
+                                    onClick={handleStartChat}
+                                    disabled={chatLoading}
+                                    className="
+                flex
+                items-center
+                gap-2
+                px-4
+                py-2
+                bg-primary/10
+                text-primary
+                text-sm
+                font-medium
+                rounded-xl
+                hover:bg-primary/20
+                transition-colors
+                disabled:opacity-50
+            "
+                                >
+                                    <MessageCircle size={18} />
+                                    ارسال پیام
+                                </button>
+                            </div>
                         )}
                     </div>
 
