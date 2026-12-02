@@ -1,22 +1,29 @@
 // app/messages/[id]/page.tsx
 'use client';
 
+import toast from 'react-hot-toast';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client/react';
 import { Loader2, ArrowRight } from 'lucide-react';
+import { useMutation } from '@apollo/client/react';
 import { useAppSelector } from '@/app/redux/hooks';
 import { useParams, useRouter } from 'next/navigation';
 import { useSocket } from '@/app/providers/SocketProvider';
 import { MessageList } from '@/app/components/chat/MessageList';
 import { MessageInput } from '@/app/components/chat/MessageInput';
-import { GET_MESSAGES, GET_CONVERSATIONS } from '@/app/graphql/chat.queries';
+import { ConfirmModal } from '@/app/components/profile/posts/ConfirmModal';
+import { GET_MESSAGES, GET_CONVERSATIONS, EDIT_MESSAGE, DELETE_MESSAGE, IMessage } from '@/app/graphql/chat.queries';
+import { EditMessageModal } from '@/app/components/chat/EditMessageModal';
 
 export default function ChatRoomPage() {
     const params = useParams();
     const router = useRouter();
     const conversationId = params.id as string;
     const currentUser = useAppSelector((state) => state.auth.user);
-
+    const [editingMessage, setEditingMessage] = useState<IMessage | null>(null);
+    const [deletingMessage, setDeletingMessage] = useState<IMessage | null>(null);
+    const [editMessageMutation] = useMutation(EDIT_MESSAGE);
+    const [deleteMessageMutation] = useMutation(DELETE_MESSAGE);
     const { socket } = useSocket();
     const [isOnline, setIsOnline] = useState(false);
 
@@ -73,7 +80,29 @@ export default function ChatRoomPage() {
             socket.emit('chat:leave', conversationId);
         };
     }, [socket, conversationId, refetch]);
+    const handleSaveEdit = async (messageId: string, content: string) => {
+        try {
+            await editMessageMutation({ variables: { messageId, content } });
+            toast.success('پیام ویرایش شد');
+            refetch(); // یا آپدیت Apollo Cache
+        } catch (err) {
+            toast.error('خطا در ویرایش پیام');
+            throw err;
+        }
+    };
 
+    const handleConfirmDelete = async () => {
+        if (!deletingMessage) return;
+        try {
+            await deleteMessageMutation({ variables: { messageId: deletingMessage.id } });
+            toast.success('پیام حذف شد');
+            refetch();
+        } catch (err) {
+            toast.error('خطا در حذف پیام');
+        } finally {
+            setDeletingMessage(null);
+        }
+    };
     if (loading) {
         return (
             <div
@@ -176,6 +205,24 @@ export default function ChatRoomPage() {
                 <MessageList
                     messages={messages}
                     currentUserId={currentUser?.id}
+                    onEdit={setEditingMessage}
+                    onDelete={setDeletingMessage}
+                />
+                <EditMessageModal
+                    isOpen={!!editingMessage}
+                    message={editingMessage}
+                    onClose={() => setEditingMessage(null)}
+                    onSave={handleSaveEdit}
+                />
+
+                <ConfirmModal
+                    isOpen={!!deletingMessage}
+                    title="حذف پیام"
+                    message="آیا مطمئن هستید که می‌خواهید این پیام را حذف کنید؟"
+                    confirmText="حذف"
+                    cancelText="انصراف"
+                    onConfirm={handleConfirmDelete}
+                    onCancel={() => setDeletingMessage(null)}
                 />
             </div>
 

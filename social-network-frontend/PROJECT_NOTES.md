@@ -237,6 +237,8 @@ story/
 - [x] Real-time messaging via Socket.IO (`chat:join`, `chat:leave`, `chat:newMessage`)
 - [x] Start private chat from user profile
 - [x] Telegram-like responsive layout (two-pane on desktop, single-pane on mobile)
+- [x] Edit message (custom modal)
+- [x] Delete message (custom confirm modal)
 
 ## Tests Written
 
@@ -441,8 +443,9 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-02 — Redesigned Chat Layout to match Telegram:
-  - Added `app/messages/layout.tsx` (two-pane layout for desktop, responsive for mobile).
-  - Extracted `ConversationList` to its own component.
-  - Updated `/messages` page to show a placeholder on desktop.
-  - Updated `/messages/[id]` to render inside the layout.
+2026-12-03 — Added Message Management UI (Edit & Delete):
+  - Created `EditMessageModal` (custom modal for editing).
+  - Added edit/delete menu to `MessageBubble` (only for own messages).
+  - Integrated `ConfirmModal` for deletion.
+  - Updated `MessageList` to pass `onEdit` and `onDelete` handlers.
+  - Added `editMessage` and `deleteMessage` mutations to `/messages/[id]`.

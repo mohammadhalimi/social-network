@@ -4,14 +4,15 @@
 import { useEffect, useRef } from 'react';
 import { IMessage } from '@/app/graphql/chat.queries';
 import { MessageBubble } from './MessageBubble';
-import { Loader2 } from 'lucide-react';
 
 interface MessageListProps {
     messages: IMessage[];
     currentUserId?: string;
+    onEdit?: (message: IMessage) => void;
+    onDelete?: (message: IMessage) => void;
 }
 
-export const MessageList = ({ messages, currentUserId }: MessageListProps) => {
+export const MessageList = ({ messages, currentUserId, onEdit, onDelete }: MessageListProps) => {
     const bottomRef = useRef<HTMLDivElement>(null);
 
     // ✅ اسکرول خودکار به پایین وقتی پیام جدید میاد
@@ -26,7 +27,13 @@ export const MessageList = ({ messages, currentUserId }: MessageListProps) => {
     return (
         <div className="space-y-4 max-w-3xl mx-auto">
             {messages.map((msg) => (
-                <MessageBubble key={msg.id} message={msg} isMine={msg.sender.id === currentUserId} />
+                <MessageBubble
+                    key={msg.id}
+                    message={msg}
+                    isMine={msg.sender.id === currentUserId}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                />
             ))}
             <div ref={bottomRef} />
         </div>
