@@ -68,6 +68,13 @@ export function initializeSocket(httpServer: HTTPServer) {
             }
             console.log(`🔌 کاربر ${userId} از سوکت قطع شد (socket: ${socket.id})`);
         });
+        socket.on('chat:editMessage', (payload: { conversationId: string; message: any }) => {
+            io.to(`conversation:${payload.conversationId}`).emit('chat:messageEdited', payload.message);
+        });
+
+        socket.on('chat:deleteMessage', (payload: { conversationId: string; messageId: string }) => {
+            io.to(`conversation:${payload.conversationId}`).emit('chat:messageDeleted', payload.messageId);
+        });
     });
 
     return io;

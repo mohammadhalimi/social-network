@@ -239,6 +239,9 @@ story/
 - [x] Telegram-like responsive layout (two-pane on desktop, single-pane on mobile)
 - [x] Edit message (custom modal)
 - [x] Delete message (custom confirm modal)
+- [x] Edit message (with modal)
+- [x] Delete message (with confirm modal)
+- [x] Real-time sync of edits/deletes via Apollo Cache
 
 ## Tests Written
 
@@ -443,9 +446,7 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-03 — Added Message Management UI (Edit & Delete):
-  - Created `EditMessageModal` (custom modal for editing).
-  - Added edit/delete menu to `MessageBubble` (only for own messages).
-  - Integrated `ConfirmModal` for deletion.
-  - Updated `MessageList` to pass `onEdit` and `onDelete` handlers.
-  - Added `editMessage` and `deleteMessage` mutations to `/messages/[id]`.
+2026-12-03 — Added Real-time Message Edit/Delete (Frontend):
+  - Implemented `EditMessageModal` and `ConfirmModal` for editing/deleting.
+  - Integrated `chat:messageEdited` and `chat:messageDeleted` with `cache.modify`.
+  - Removed `refetch()` calls in favor of instant Apollo Cache updates.

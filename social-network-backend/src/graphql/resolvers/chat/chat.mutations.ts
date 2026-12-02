@@ -65,33 +65,33 @@ export const chatMutations = {
     editMessage: async (_: any, { messageId, content }: any, context: any) => {
         const userId = requireAuth(context);
         const message = await chatService.editMessage(messageId, userId, content);
-
-        return {
-            success: true,
-            message: 'پیام ویرایش شد.',
-            messageData: {
-                ...message,
-                createdAt: new Date(message.createdAt).toISOString(),
-                editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
-                sender: mapUser(message.sender)
-            }
+        const formatted = {
+            ...message,
+            createdAt: new Date(message.createdAt).toISOString(),
+            editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
+            sender: mapUser(message.sender)
         };
+
+        // ✅ اطلاع‌رسانی به اتاق چت
+        try {
+            const io = getIO();
+            io.to(`conversation:${message.conversationId}`).emit('chat:messageEdited', formatted);
+        } catch (err) { console.error(err); }
+
+        return { success: true, message: 'پیام ویرایش شد.', messageData: formatted };
     },
 
     deleteMessage: async (_: any, { messageId }: any, context: any) => {
         const userId = requireAuth(context);
         const message = await chatService.deleteMessage(messageId, userId);
 
-        return {
-            success: true,
-            message: 'پیام حذف شد.',
-            messageData: {
-                ...message,
-                createdAt: new Date(message.createdAt).toISOString(),
-                editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
-                sender: mapUser(message.sender)
-            }
-        };
+        // ✅ اطلاع‌رسانی به اتاق چت
+        try {
+            const io = getIO();
+            io.to(`conversation:${message.conversationId}`).emit('chat:messageDeleted', message.id);
+        } catch (err) { console.error(err); }
+
+        return { success: true, message: 'پیام حذف شد.', messageData: { ...message, sender: mapUser(message.sender) } };
     },
 
     blockUser: async (_: any, { userId }: any, context: any) => {
