@@ -9,7 +9,7 @@ Instagram-like social network frontend, built with **Next.js 16 (App Router)** u
 - **Styling:** Tailwind CSS 4
 - **State Management:** Redux Toolkit + Apollo Client (Cache)
 - **GraphQL:** @apollo/client 4
-- **Real-time:** socket.io-client
+- **Real-time:** socket.io-client (notifications + chat)
 - **UI Icons:** lucide-react
 - **Animations:** framer-motion
 - **Toast:** react-hot-toast
@@ -27,12 +27,21 @@ src/app/
 │ ├── user/[username]/ # Public user profile
 │ ├── notifications/ # Notifications page
 │ ├── auth/ # Login, Register, Reset Password
+│ ├── messages/                 # ✅ جدید (صفحه پیام‌ها)
+│ │  ├── layout.tsx
+│ │  ├── page.tsx
+│ │  └── [id]/page.tsx
 │ └── search/ # Search page
 │
 ├── components/
+│ ├── chat/              
+│ │   ├── ConversationList.tsx
+│ │   ├── MessageList.tsx
+│ │   ├── MessageBubble.tsx
+│ │   └── MessageInput.tsx
 │ ├── layout/ # Shared layout components
 │ │ └── Header.tsx
-  │ └── BottomNav.tsx
+│ │ └── BottomNav.tsx
 │ ├── modals/ # Global modals
 │ │ └── PostModalRenderer.tsx
 │ ├── notification/ # Notification feature
@@ -81,6 +90,7 @@ src/app/
 │ └── auth/ # Auth feature
 │
 ├── graphql/ # Apollo queries & mutations
+│ ├── chat.queries.ts
 │ ├── auth.queries.ts
 │ ├── post.queries.ts
 │ ├── profile.queries.ts
@@ -219,6 +229,14 @@ story/
 - [x] Theme (Dark/Light)
 - [x] ImagePreviewModal
 - [x] ConfirmModal
+
+### Chat (Direct Messages)
+- [x] ConversationList (sidebar)
+- [x] Chat room (`/messages/[id]`)
+- [x] MessageList, MessageBubble, MessageInput
+- [x] Real-time messaging via Socket.IO (`chat:join`, `chat:leave`, `chat:newMessage`)
+- [x] Start private chat from user profile
+- [x] Telegram-like responsive layout (two-pane on desktop, single-pane on mobile)
 
 ## Tests Written
 
@@ -418,16 +436,13 @@ Refactoring large components into smaller ones.
 
 Improving readability and scalability.
 
-Future Features
-□ Saved Posts
-□ Direct Messages
-□ Groups
+## Future Features
+□ Groups (still remaining)
+□ Media messages (image, video, voice)
 
 ## Last Updated
-2026-11-29 — Added Chat UI (Frontend - Text & Real-time):
-  - Added `chat.queries.ts` (types + queries + mutations).
-  - Created `/messages` page (conversation list).
-  - Created `/messages/[id]` page (chat room).
-  - Created `MessageList`, `MessageBubble`, `MessageInput` components.
-  - Added "ارسال پیام" (Start Chat) button to user profiles.
-  - Integrated Socket.IO (`chat:join`, `chat:leave`, `chat:newMessage`).
+2026-12-02 — Redesigned Chat Layout to match Telegram:
+  - Added `app/messages/layout.tsx` (two-pane layout for desktop, responsive for mobile).
+  - Extracted `ConversationList` to its own component.
+  - Updated `/messages` page to show a placeholder on desktop.
+  - Updated `/messages/[id]` to render inside the layout.
