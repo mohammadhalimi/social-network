@@ -242,6 +242,7 @@ story/
 - [x] Edit message (with modal)
 - [x] Delete message (with confirm modal)
 - [x] Real-time sync of edits/deletes via Apollo Cache
+- [x] Create group (modal + follower selection)
 
 ## Tests Written
 
@@ -446,7 +447,8 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-03 — Added Real-time Message Edit/Delete (Frontend):
-  - Implemented `EditMessageModal` and `ConfirmModal` for editing/deleting.
-  - Integrated `chat:messageEdited` and `chat:messageDeleted` with `cache.modify`.
-  - Removed `refetch()` calls in favor of instant Apollo Cache updates.
+2026-12-06 — Added Create Group UI (Frontend):
+  - Created `CreateGroupModal` (name, description, member selection).
+  - Added "+" button to `ConversationList`.
+  - Added `CREATE_GROUP` mutation and `GET_FOLLOWERS` query.
+  - Used `refetchQueries` to instantly update conversation list.

@@ -99,4 +99,24 @@ export const chatMutations = {
         await chatService.blockUser(currentUserId, userId);
         return { success: true, message: 'کاربر بلاک شد.' };
     },
+    createGroup: async (_: any, { name, description, avatar, memberIds }: any, context: any) => {
+        const userId = requireAuth(context);
+        const conversation = await chatService.createGroup(userId, name, description, avatar, memberIds);
+
+        return {
+            success: true,
+            message: 'گروه با موفقیت ساخته شد.',
+            conversation: {
+                ...conversation,
+                createdAt: new Date(conversation.createdAt).toISOString(),
+                updatedAt: new Date(conversation.updatedAt).toISOString(),
+                participants: conversation.participants.map((p: any) => ({
+                    ...p,
+                    user: mapUser(p.user)
+                })),
+                lastMessage: null,
+                unreadCount: 0,
+            }
+        };
+    },
 };

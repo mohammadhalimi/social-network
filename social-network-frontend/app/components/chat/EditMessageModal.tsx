@@ -1,8 +1,8 @@
 // app/components/chat/EditMessageModal.tsx
 'use client';
 
-import { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { IMessage } from '@/app/graphql/chat.queries';
 
 interface EditMessageModalProps {

@@ -316,3 +316,63 @@ export const BLOCK_USER: TypedDocumentNode<BlockUserResponse, BlockUserVariables
     }
   }
 `;
+
+export interface CreateGroupResponse {
+    createGroup: {
+        success: boolean;
+        message: string;
+        conversation: IConversation | null;
+    };
+}
+
+export interface CreateGroupVariables {
+    name: string;
+    description?: string;
+    avatar?: string;
+    memberIds: string[];
+}
+
+export const CREATE_GROUP: TypedDocumentNode<CreateGroupResponse, CreateGroupVariables> = gql`
+  mutation CreateGroup($name: String!, $description: String, $avatar: String, $memberIds: [ID!]!) {
+    createGroup(name: $name, description: $description, avatar: $avatar, memberIds: $memberIds) {
+      success
+      message
+      conversation {
+        id
+        type
+        createdAt
+        updatedAt
+        unreadCount
+        lastMessage {
+          id
+          content
+          type
+          createdAt
+          sender {
+            id
+            username
+            fullName
+            avatar
+          }
+        }
+        participants {
+          id
+          role
+          canAddMembers
+          user {
+            id
+            username
+            fullName
+            avatar
+          }
+        }
+        groupInfo {
+          id
+          name
+          avatar
+          description
+        }
+      }
+    }
+  }
+`;

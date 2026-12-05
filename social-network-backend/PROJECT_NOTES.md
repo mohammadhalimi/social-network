@@ -347,6 +347,7 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - [x] blockUser, unblockUser
 - [x] getConversations, getMessages
 - [x] Real-time edit/delete message (Socket.IO events)
+- [x] createGroup (Backend)
 
 ## Tests Written
 
@@ -546,6 +547,6 @@ Future Features
 □ Direct Messages
 □ Groups
 ## Last Updated
-2026-12-03 — Added Real-time Message Edit/Delete (Backend):
-  - Updated `chat.mutations.ts` to emit `chat:messageEdited` and `chat:messageDeleted` events.
-  - Added corresponding socket listeners in `socket/index.ts`.
+2026-12-06 — Added Create Group (Backend):
+  - Added `createGroup` method to `ChatService`.
+  - Added `createGroup` mutation to `chatMutations`.

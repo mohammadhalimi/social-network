@@ -2,8 +2,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { IMessage } from '@/app/graphql/chat.queries';
 import { MessageBubble } from './MessageBubble';
+import { IMessage } from '@/app/graphql/chat.queries';
 
 interface MessageListProps {
     messages: IMessage[];
