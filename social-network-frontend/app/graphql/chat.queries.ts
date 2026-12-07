@@ -420,3 +420,70 @@ export const ADD_MEMBER: TypedDocumentNode<AddMemberResponse, AddMemberVariables
     }
   }
 `;
+
+export interface PromoteToAdminResponse {
+    promoteToAdmin: { success: boolean; message: string };
+}
+export interface PromoteToAdminVariables {
+    conversationId: string;
+    userId: string;
+}
+
+export const PROMOTE_TO_ADMIN: TypedDocumentNode<PromoteToAdminResponse, PromoteToAdminVariables> = gql`
+  mutation PromoteToAdmin($conversationId: ID!, $userId: ID!) {
+    promoteToAdmin(conversationId: $conversationId, userId: $userId) {
+      success
+      message
+    }
+  }
+`;
+
+export interface DemoteToMemberResponse {
+    demoteToMember: { success: boolean; message: string };
+}
+export interface DemoteToMemberVariables {
+    conversationId: string;
+    userId: string;
+}
+
+export const DEMOTE_TO_MEMBER: TypedDocumentNode<DemoteToMemberResponse, DemoteToMemberVariables> = gql`
+  mutation DemoteToMember($conversationId: ID!, $userId: ID!) {
+    demoteToMember(conversationId: $conversationId, userId: $userId) {
+      success
+      message
+    }
+  }
+`;
+
+export interface RemoveMemberResponse {
+    removeMember: { success: boolean; message: string };
+}
+export interface RemoveMemberVariables {
+    conversationId: string;
+    userId: string;
+}
+
+export const REMOVE_MEMBER: TypedDocumentNode<RemoveMemberResponse, RemoveMemberVariables> = gql`
+  mutation RemoveMember($conversationId: ID!, $userId: ID!) {
+    removeMember(conversationId: $conversationId, userId: $userId) {
+      success
+      message
+    }
+  }
+`;
+
+export interface LeaveGroupResponse {
+    leaveGroup: { success: boolean; message: string };
+}
+export interface LeaveGroupVariables {
+    conversationId: string;
+}
+
+export const LEAVE_GROUP: TypedDocumentNode<LeaveGroupResponse, LeaveGroupVariables> = gql`
+  mutation LeaveGroup($conversationId: ID!) {
+    leaveGroup(conversationId: $conversationId) {
+      success
+      message
+    }
+  }
+`;

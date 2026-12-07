@@ -3,13 +3,15 @@
 
 import Image from 'next/image';
 import toast from 'react-hot-toast';
+import { MemberItem } from './MemberItem';
 import { useState, useEffect } from 'react';
 import { AddMemberModal } from './AddMemberModal';
 import { useMutation } from '@apollo/client/react';
 import { useAppSelector } from '@/app/redux/hooks';
 import { getAvatarUrl } from '@/app/lib/utils/avatar';
-import { X, Loader2, UserPlus, Crown, Shield, User } from 'lucide-react';
-import { IConversation, UPDATE_GROUP_INFO, ADD_MEMBER } from '@/app/graphql/chat.queries';
+import { ConfirmModal } from '@/app/components/profile/posts/ConfirmModal';
+import { X, UserPlus, LogOut } from 'lucide-react';
+import { IConversation, UPDATE_GROUP_INFO, LEAVE_GROUP } from '@/app/graphql/chat.queries';
 
 interface GroupInfoModalProps {
     isOpen: boolean;
@@ -22,6 +24,10 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
     const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
+    const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
+
+    const [leaveGroup] = useMutation(LEAVE_GROUP, { refetchQueries: ['GetConversations'] });
+    const [updateGroupInfo, { loading: updating }] = useMutation(UPDATE_GROUP_INFO);
 
     useEffect(() => {
         if (conversation?.groupInfo) {
@@ -29,8 +35,6 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
             setDescription(conversation.groupInfo.description || '');
         }
     }, [conversation]);
-
-    const [updateGroupInfo, { loading: updating }] = useMutation(UPDATE_GROUP_INFO);
 
     if (!isOpen || !conversation) return null;
 
@@ -50,6 +54,17 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
             toast.success('اطلاعات گروه به‌روزرسانی شد');
         } catch (err: any) {
             toast.error(err.message || 'خطا در ویرایش');
+        }
+    };
+
+    const handleLeaveGroup = async () => {
+        setIsLeaveConfirmOpen(false);
+        try {
+            await leaveGroup({ variables: { conversationId: conversation.id } });
+            toast.success('از گروه خارج شدید');
+            onClose();
+        } catch (err: any) {
+            toast.error(err.message || 'خطا در خروج از گروه');
         }
     };
 
@@ -251,70 +266,66 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
                         </div>
 
                         <div className="space-y-2">
+                            {/* ✅ استفاده از MemberItem */}
                             {conversation.participants.map((p) => (
-                                <div
+                                <MemberItem
                                     key={p.id}
-                                    className="
-                                    flex
-                                    items-center
-                                    gap-3
-                                    p-2
-                                    rounded-xl
-                                    bg-background/50
-                                    ">
-                                    <div
-                                        className="
-                                        w-9
-                                        h-9
-                                        rounded-full
-                                        bg-gradient-primary
-                                        flex
-                                        items-center
-                                        justify-center
-                                        overflow-hidden
-                                        ">
-                                        {p.user.avatar ? (
-                                            <Image
-                                                src={getAvatarUrl(p.user.avatar)!}
-                                                alt={p.user.fullName}
-                                                className="w-full h-full object-cover"
-                                                width={36}
-                                                height={36}
-                                                unoptimized
-                                            />
-                                        ) : (
-                                            <span className="text-white font-bold text-sm">
-                                                {p.user.fullName[0]}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="flex-1">
-                                        <p className="text-sm text-primary">{p.user.fullName}</p>
-                                        <p className="text-xs text-secondary">@{p.user.username}</p>
-                                    </div>
-                                    {/* نشانگر نقش */}
-                                    {/* نشانگر نقش */}
-                                    {p.role === 'OWNER' && (
-                                        <span title="مالک">
-                                            <Crown size={16} className="text-yellow-500" />
-                                        </span>
-                                    )}
-                                    {p.role === 'ADMIN' && (
-                                        <span title="ادمین">
-                                            <Shield size={16} className="text-blue-500" />
-                                        </span>
-                                    )}
-                                </div>
+                                    participant={p}
+                                    conversationId={conversation.id}
+                                    currentUserRole={currentParticipant?.role || 'MEMBER'}
+                                    currentUserId={currentUser?.id || ''}
+                                />
                             ))}
                         </div>
                     </div>
                 </div>
+
+                {/* دکمه خروج از گروه (فقط برای غیر مالک) */}
+                {!isOwner && (
+                    <div
+                        className="
+                        p-4
+                        border-t
+                        border-border
+                        ">
+                        <button
+                            onClick={() => setIsLeaveConfirmOpen(true)}
+                            className="
+                            w-full
+                            flex
+                            items-center
+                            justify-center
+                            gap-2
+                            py-3
+                            bg-red-500/10
+                            text-red-500
+                            rounded-xl
+                            font-medium
+                            hover:bg-red-500/20
+                            transition-colors
+                            ">
+                            <LogOut size={16} />
+                            خروج از گروه
+                        </button>
+                    </div>
+                )}
             </div>
 
+            {/* مودال‌ها */}
             <AddMemberModal
                 isOpen={isAddMemberOpen}
                 onClose={() => setIsAddMemberOpen(false)}
                 conversation={conversation}
+            />
+
+            <ConfirmModal
+                isOpen={isLeaveConfirmOpen}
+                title="خروج از گروه"
+                message="آیا مطمئن هستید که می‌خواهید از این گروه خارج شوید؟"
+                confirmText="خروج"
+                cancelText="انصراف"
+                onConfirm={handleLeaveGroup}
+                onCancel={() => setIsLeaveConfirmOpen(false)}
             />
         </div>
     );

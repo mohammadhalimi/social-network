@@ -349,6 +349,7 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - [x] Real-time edit/delete message (Socket.IO events)
 - [x] createGroup (Backend)
 - [x] updateGroupInfo, addMember (Backend)
+- [x] Group management: leaveGroup, removeMember, promoteToAdmin, demoteToMember (Backend)
 
 ## Tests Written
 
@@ -548,6 +549,6 @@ Future Features
 □ Direct Messages
 □ Groups
 ## Last Updated
-2026-12-07 — Added Create Group (Backend):
-  - Added `createGroup` method to `ChatService`.
-  - Added `createGroup` mutation to `chatMutations`.
+2026-12-08 — Completed Group Management (Backend):
+  - Added `leaveGroup`, `removeMember`, `promoteToAdmin`, `demoteToMember` to `ChatService`.
+  - Added corresponding mutations to `chatMutations`.

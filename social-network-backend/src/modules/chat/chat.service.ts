@@ -178,4 +178,65 @@ export class ChatService {
             data: { conversationId, userId: targetUserId, role: 'MEMBER' }
         });
     }
+    async leaveGroup(conversationId: string, userId: string) {
+        const participant = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId } }
+        });
+        if (!participant) throw new Error('شما عضو این گروه نیستید.');
+        if (participant.role === 'OWNER') {
+            throw new Error('مالک گروه نمی‌تواند خارج شود. ابتدا مالکیت را منتقل کنید.');
+        }
+
+        await prisma.conversationParticipant.delete({
+            where: { id: participant.id }
+        });
+    }
+    async removeMember(conversationId: string, requesterId: string, targetUserId: string) {
+        const requester = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId: requesterId } }
+        });
+        if (!requester) throw new Error('شما عضو این گروه نیستید.');
+
+        const target = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId: targetUserId } }
+        });
+        if (!target) throw new Error('کاربر مورد نظر عضو این گروه نیست.');
+        if (target.role === 'OWNER') throw new Error('نمی‌توانید مالک گروه را حذف کنید.');
+
+        const isOwner = requester.role === 'OWNER';
+        const isAdmin = requester.role === 'ADMIN';
+
+        if (!isOwner && !isAdmin) throw new Error('شما اجازه حذف عضو را ندارید.');
+        if (isAdmin && target.role === 'ADMIN') throw new Error('ادمین نمی‌تواند ادمین دیگر را حذف کند.');
+
+        await prisma.conversationParticipant.delete({
+            where: { id: target.id }
+        });
+    }
+
+    // ✅ ارتقا به ادمین
+    async promoteToAdmin(conversationId: string, requesterId: string, targetUserId: string) {
+        const requester = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId: requesterId } }
+        });
+        if (requester?.role !== 'OWNER') throw new Error('فقط مالک گروه می‌تواند ادمین تعیین کند.');
+
+        return prisma.conversationParticipant.update({
+            where: { conversationId_userId: { conversationId, userId: targetUserId } },
+            data: { role: 'ADMIN' }
+        });
+    }
+
+    // ✅ تنزل به عضو عادی
+    async demoteToMember(conversationId: string, requesterId: string, targetUserId: string) {
+        const requester = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId: requesterId } }
+        });
+        if (requester?.role !== 'OWNER') throw new Error('فقط مالک گروه می‌تواند ادمین را تنزل دهد.');
+
+        return prisma.conversationParticipant.update({
+            where: { conversationId_userId: { conversationId, userId: targetUserId } },
+            data: { role: 'MEMBER' }
+        });
+    }
 }

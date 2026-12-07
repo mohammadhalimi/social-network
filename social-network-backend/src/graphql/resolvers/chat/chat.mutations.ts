@@ -130,4 +130,26 @@ export const chatMutations = {
         await chatService.addMember(conversationId, requesterId, userId);
         return { success: true, message: 'عضو به گروه اضافه شد.' };
     },
+    leaveGroup: async (_: any, { conversationId }: any, context: any) => {
+        const userId = requireAuth(context);
+        await chatService.leaveGroup(conversationId, userId);
+        return { success: true, message: 'از گروه خارج شدید.' };
+    },
+       removeMember: async (_: any, { conversationId, userId }: any, context: any) => {
+        const requesterId = requireAuth(context);
+        await chatService.removeMember(conversationId, requesterId, userId);
+        return { success: true, message: 'عضو با موفقیت حذف شد.' };
+    },
+
+    promoteToAdmin: async (_: any, { conversationId, userId }: any, context: any) => {
+        const requesterId = requireAuth(context);
+        await chatService.promoteToAdmin(conversationId, requesterId, userId);
+        return { success: true, message: 'کاربر به ادمین ارتقا یافت.' };
+    },
+
+    demoteToMember: async (_: any, { conversationId, userId }: any, context: any) => {
+        const requesterId = requireAuth(context);
+        await chatService.demoteToMember(conversationId, requesterId, userId);
+        return { success: true, message: 'کاربر به عضو عادی تنزل یافت.' };
+    },
 };

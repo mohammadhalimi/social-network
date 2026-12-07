@@ -245,6 +245,10 @@ story/
 - [x] Create group (modal + follower selection)
 - [x] GroupInfoModal (view/edit group, see members)
 - [x] AddMemberModal (add followers to group)
+- [x] GroupInfoModal (view/edit, add member)
+- [x] Member roles management (promote/demote)
+- [x] Remove member (confirm modal)
+- [x] Leave group (confirm modal)
 
 ## Tests Written
 
@@ -449,8 +453,8 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-07 — Added Group Management UI (Frontend):
-  - Created `GroupInfoModal` (edit group info, view members & roles).
-  - Created `AddMemberModal` (select followers to add).
-  - Wired `GroupInfoModal` to the chat header (click group name).
-  - Added `UPDATE_GROUP_INFO` and `ADD_MEMBER` queries.
+2026-12-08 — Completed Group Management UI (Frontend):
+  - Created `MemberItem` (role indicator + actions menu).
+  - Integrated `ConfirmModal` for removing members and leaving group.
+  - Added `PROMOTE_TO_ADMIN`, `DEMOTE_TO_MEMBER`, `REMOVE_MEMBER`, `LEAVE_GROUP` to `chat.queries.ts`.
+  - Refactored `GroupInfoModal` to use `MemberItem` and fixed z-index issues.
