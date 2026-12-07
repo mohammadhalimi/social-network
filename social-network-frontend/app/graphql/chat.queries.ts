@@ -376,3 +376,47 @@ export const CREATE_GROUP: TypedDocumentNode<CreateGroupResponse, CreateGroupVar
     }
   }
 `;
+
+export interface UpdateGroupInfoResponse {
+    updateGroupInfo: {
+        success: boolean;
+        message: string;
+    };
+}
+
+export interface UpdateGroupInfoVariables {
+    conversationId: string;
+    name?: string;
+    avatar?: string;
+    description?: string;
+}
+
+export const UPDATE_GROUP_INFO: TypedDocumentNode<UpdateGroupInfoResponse, UpdateGroupInfoVariables> = gql`
+  mutation UpdateGroupInfo($conversationId: ID!, $name: String, $avatar: String, $description: String) {
+    updateGroupInfo(conversationId: $conversationId, name: $name, avatar: $avatar, description: $description) {
+      success
+      message
+    }
+  }
+`;
+
+export interface AddMemberResponse {
+    addMember: {
+        success: boolean;
+        message: string;
+    };
+}
+
+export interface AddMemberVariables {
+    conversationId: string;
+    userId: string;
+}
+
+export const ADD_MEMBER: TypedDocumentNode<AddMemberResponse, AddMemberVariables> = gql`
+  mutation AddMember($conversationId: ID!, $userId: ID!) {
+    addMember(conversationId: $conversationId, userId: $userId) {
+      success
+      message
+    }
+  }
+`;

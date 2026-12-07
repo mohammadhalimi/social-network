@@ -10,6 +10,7 @@ import { useSocket } from '@/app/providers/SocketProvider';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { MessageList } from '@/app/components/chat/MessageList';
 import { MessageInput } from '@/app/components/chat/MessageInput';
+import { GroupInfoModal } from '@/app/components/chat/GroupInfoModal';
 import { ConfirmModal } from '@/app/components/profile/posts/ConfirmModal';
 import {
     GET_MESSAGES,
@@ -30,7 +31,7 @@ export default function ChatRoomPage() {
     const [editingMessage, setEditingMessage] = useState<IMessage | null>(null);
     const [deletingMessage, setDeletingMessage] = useState<IMessage | null>(null);
     const [isOnline, setIsOnline] = useState(false);
-
+    const [isGroupInfoOpen, setIsGroupInfoOpen] = useState(false);
     // ✅ گرفتن client برای cache.modify
     const { data, loading, error, client } = useQuery(GET_MESSAGES, {
         variables: { conversationId, limit: 50, offset: 0 },
@@ -173,9 +174,14 @@ export default function ChatRoomPage() {
                 >
                     <ArrowRight size={20} className="text-primary" />
                 </button>
-                <div>
+                <div
+                    className="cursor-pointer flex-1"
+                    onClick={() => {
+                        if (conversation?.type === 'GROUP') setIsGroupInfoOpen(true); // ✅ باز کردن مودال گروه
+                    }}
+                >
                     <h2 className="font-bold text-primary">{displayName}</h2>
-                    <p className={`text-xs ${isOnline ? 'text-green-500' : 'text-secondary'}`}>
+                    <p className="text-xs text-secondary">
                         {isOnline ? 'آنلاین' : 'آخرین بازدید اخیراً'}
                     </p>
                 </div>
@@ -213,6 +219,13 @@ export default function ChatRoomPage() {
                 onConfirm={handleConfirmDelete}
                 onCancel={() => setDeletingMessage(null)}
             />
+            {conversation?.type === 'GROUP' && (
+                <GroupInfoModal
+                    isOpen={isGroupInfoOpen}
+                    onClose={() => setIsGroupInfoOpen(false)}
+                    conversation={conversation}
+                />
+            )}
         </div>
     );
 }

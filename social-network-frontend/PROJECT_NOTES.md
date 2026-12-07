@@ -243,6 +243,8 @@ story/
 - [x] Delete message (with confirm modal)
 - [x] Real-time sync of edits/deletes via Apollo Cache
 - [x] Create group (modal + follower selection)
+- [x] GroupInfoModal (view/edit group, see members)
+- [x] AddMemberModal (add followers to group)
 
 ## Tests Written
 
@@ -447,8 +449,8 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-06 — Added Create Group UI (Frontend):
-  - Created `CreateGroupModal` (name, description, member selection).
-  - Added "+" button to `ConversationList`.
-  - Added `CREATE_GROUP` mutation and `GET_FOLLOWERS` query.
-  - Used `refetchQueries` to instantly update conversation list.
+2026-12-07 — Added Group Management UI (Frontend):
+  - Created `GroupInfoModal` (edit group info, view members & roles).
+  - Created `AddMemberModal` (select followers to add).
+  - Wired `GroupInfoModal` to the chat header (click group name).
+  - Added `UPDATE_GROUP_INFO` and `ADD_MEMBER` queries.
