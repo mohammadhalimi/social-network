@@ -140,4 +140,42 @@ export class ChatService {
         });
         return conversation;
     }
+    async updateGroupInfo(conversationId: string, userId: string, data: { name?: string; avatar?: string; description?: string }) {
+        const participant = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId } }
+        });
+
+        // فقط مالک یا ادمین می‌تونه اطلاعات رو عوض کنه
+        if (!participant || (participant.role !== 'OWNER' && participant.role !== 'ADMIN')) {
+            throw new Error('شما اجازه ویرایش این گروه را ندارید.');
+        }
+
+        const updated = await prisma.groupInfo.update({
+            where: { conversationId },
+            data,
+        });
+        return updated;
+    }
+
+    // ✅ اضافه کردن عضو به گروه
+    async addMember(conversationId: string, requesterId: string, targetUserId: string) {
+        const requester = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId: requesterId } }
+        });
+
+        // چک کردن اجازه (مالک همیشه، ادمین فقط اگه canAddMembers داشته باشه)
+        const canAdd = requester?.role === 'OWNER' || (requester?.role === 'ADMIN' && requester?.canAddMembers);
+        if (!canAdd) {
+            throw new Error('شما اجازه افزودن عضو را ندارید.');
+        }
+
+        const existing = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId: targetUserId } }
+        });
+        if (existing) throw new Error('این کاربر از قبل عضو گروه است.');
+
+        return prisma.conversationParticipant.create({
+            data: { conversationId, userId: targetUserId, role: 'MEMBER' }
+        });
+    }
 }

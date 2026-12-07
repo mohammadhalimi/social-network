@@ -119,4 +119,15 @@ export const chatMutations = {
             }
         };
     },
+    updateGroupInfo: async (_: any, { conversationId, name, avatar, description }: any, context: any) => {
+        const userId = requireAuth(context);
+        await chatService.updateGroupInfo(conversationId, userId, { name, avatar, description });
+        return { success: true, message: 'اطلاعات گروه به‌روزرسانی شد.' };
+    },
+
+    addMember: async (_: any, { conversationId, userId }: any, context: any) => {
+        const requesterId = requireAuth(context);
+        await chatService.addMember(conversationId, requesterId, userId);
+        return { success: true, message: 'عضو به گروه اضافه شد.' };
+    },
 };
