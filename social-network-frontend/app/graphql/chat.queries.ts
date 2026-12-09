@@ -8,7 +8,7 @@ import { TypedDocumentNode } from '@graphql-typed-document-node/core';
 
 export type ConversationType = 'PRIVATE' | 'GROUP';
 export type ParticipantRole = 'OWNER' | 'ADMIN' | 'MEMBER';
-export type MessageType = 'TEXT' | 'IMAGE' | 'VIDEO' | 'VOICE';
+export type MessageType = 'TEXT' | 'IMAGE' | 'VIDEO' | 'VOICE' | 'AUDIO' | 'FILE';
 
 export interface IChatUser {
     id: string;

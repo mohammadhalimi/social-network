@@ -30,6 +30,7 @@ export const MessageList = ({ messages, currentUserId, onEdit, onDelete }: Messa
                 <MessageBubble
                     key={msg.id}
                     message={msg}
+                    senderName={msg.sender.fullName}
                     isMine={msg.sender.id === currentUserId}
                     onEdit={onEdit}
                     onDelete={onDelete}

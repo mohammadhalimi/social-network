@@ -4,23 +4,24 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { format } from 'date-fns';
+import { AudioPlayer } from './AudioPlayer';
 import { IMessage } from '@/app/graphql/chat.queries';
-import { MoreVertical, Edit2, Trash2 } from 'lucide-react';
+import { MoreVertical, Edit2, Trash2, Paperclip } from 'lucide-react';
 
 interface MessageBubbleProps {
     message: IMessage;
     isMine: boolean;
+    senderName?: string;
     onEdit?: (message: IMessage) => void;
     onDelete?: (message: IMessage) => void;
 }
 
-export const MessageBubble = ({ message, isMine, onEdit, onDelete }: MessageBubbleProps) => {
+export const MessageBubble = ({ message, isMine, senderName, onEdit, onDelete }: MessageBubbleProps) => {
     const [showMenu, setShowMenu] = useState(false);
 
     if (message.isDeleted) {
         return (
-            <div
-                className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
+            <div className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
                 <div
                     className="
                     px-4
@@ -38,17 +39,16 @@ export const MessageBubble = ({ message, isMine, onEdit, onDelete }: MessageBubb
     }
 
     return (
-        <div
-            className={`flex ${isMine ? 'justify-end' : 'justify-start'} group`}>
+        <div className={`flex ${isMine ? 'justify-end' : 'justify-start'} group`}>
             {/* منوی عملیات (فقط برای پیام‌های خودم) */}
             {isMine && (
                 <div
                     className="
-                relative
-                flex
-                items-center
-                mr-1
-                ">
+                    relative
+                    flex
+                    items-center
+                    mr-1
+                    ">
                     <button
                         onClick={() => setShowMenu(!showMenu)}
                         className="
@@ -64,19 +64,19 @@ export const MessageBubble = ({ message, isMine, onEdit, onDelete }: MessageBubb
                     {showMenu && (
                         <div
                             className="
-                        absolute
-                        top-full
-                        right-0
-                        mb-1
-                        bg-card
-                        border
-                        border-border
-                        shadow-lg
-                        rounded-lg
-                        py-1
-                        z-50
-                        min-w-30
-                        ">
+                            absolute
+                            top-full
+                            right-0
+                            mb-1
+                            bg-card
+                            border
+                            border-border
+                            shadow-lg
+                            rounded-lg
+                            py-1
+                            z-50
+                            min-w-30
+                            ">
                             {message.type === 'TEXT' && (
                                 <button
                                     onClick={() => { onEdit?.(message); setShowMenu(false); }}
@@ -125,20 +125,73 @@ export const MessageBubble = ({ message, isMine, onEdit, onDelete }: MessageBubb
                 rounded-2xl
                 text-sm
                 ${isMine
-                        ?
-                        'bg-primary text-white rounded-br-none' :
-                        'bg-card border border-border text-primary rounded-bl-none'
+                        ? 'bg-primary text-white rounded-be-none'
+                        : 'bg-card border border-border text-primary rounded-bs-none'
                     }
                 `}
             >
+                {!isMine && senderName && (
+                    <span className="text-xs font-semibold text-primary/80 mb-1 block">
+                        {senderName}
+                    </span>
+                )}
                 {/* محتوا */}
                 {message.type === 'TEXT' && <p>{message.content}</p>}
+
+                {/* ✅ عکس */}
                 {message.type === 'IMAGE' && message.mediaUrl && (
-                    <Image src={message.mediaUrl} alt="عکس" width={200} height={200} className="rounded-lg" unoptimized />
+                    <Image
+                        src={message.mediaUrl}
+                        alt="عکس"
+                        width={200}
+                        height={200}
+                        className="rounded-lg"
+                        unoptimized
+                    />
+                )}
+
+                {/* ✅ ویدیو */}
+                {message.type === 'VIDEO' && message.mediaUrl && (
+                    <video
+                        src={message.mediaUrl}
+                        controls
+                        className="rounded-lg max-w-full"
+                    />
+                )}
+                {message.type === 'AUDIO' && message.mediaUrl && (
+                    <div className="flex flex-col gap-1 w-full min-w-50">
+                        <span className="text-sm font-medium truncate">{message.content || 'آهنگ'}</span>
+                        <AudioPlayer src={message.mediaUrl} isMine={isMine} />
+                    </div>
+                )}
+                {/* ✅ فایل (صدا، سند و ...) */}
+                {message.type === 'FILE' && message.mediaUrl && (
+                    <a
+                        href={message.mediaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`
+                        flex items-center gap-2 p-2 rounded-lg transition-colors
+                        ${isMine
+                            ? 
+                            'bg-black/20 text-white hover:bg-black/30'
+                            :
+                            'bg-primary/10 text-primary hover:bg-primary/20'}
+                        `}
+                    >
+                        <Paperclip size={16} className="shrink-0" />
+                        <span className="truncate text-sm">{message.content || 'دانلود فایل'}</span>
+                    </a>
                 )}
 
                 <div
-                    className={`flex items-center gap-2 mt-1 text-[10px] ${isMine ? 'text-white/70' : 'text-secondary'}`}>
+                    className={`flex items-center gap-2 mt-1 text-[10px]
+                    ${isMine
+                    ?
+                    'text-white/70'
+                    :
+                    'text-secondary'}`
+                    }>
                     <span>{format(new Date(message.createdAt), 'HH:mm')}</span>
                     {message.isEdited && <span>(ویرایش شده)</span>}
                 </div>

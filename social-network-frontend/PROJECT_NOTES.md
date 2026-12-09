@@ -249,6 +249,7 @@ story/
 - [x] Member roles management (promote/demote)
 - [x] Remove member (confirm modal)
 - [x] Leave group (confirm modal)
+- [x] Media upload endpoint (`/upload-chat-media`)
 
 ## Tests Written
 
@@ -453,8 +454,7 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-08 — Completed Group Management UI (Frontend):
-  - Created `MemberItem` (role indicator + actions menu).
-  - Integrated `ConfirmModal` for removing members and leaving group.
-  - Added `PROMOTE_TO_ADMIN`, `DEMOTE_TO_MEMBER`, `REMOVE_MEMBER`, `LEAVE_GROUP` to `chat.queries.ts`.
-  - Refactored `GroupInfoModal` to use `MemberItem` and fixed z-index issues.
+2026-12-09 — Added Chat Media Upload (Backend):
+  - Added `AUDIO` and `FILE` to `MessageType` enum.
+  - Created `chat-media.service.ts` and `chat-media.route.ts`.
+  - Registered route in `index.ts`.

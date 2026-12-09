@@ -18,6 +18,7 @@ export const chatTypeDefs = `
     VIDEO
     VOICE
     FILE
+    AUDIO
   }
 
   type UserBasic {

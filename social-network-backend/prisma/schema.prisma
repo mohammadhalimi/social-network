@@ -246,6 +246,8 @@ enum MessageType {
   IMAGE
   VIDEO
   VOICE
+  AUDIO   
+  FILE
 }
 
 model Conversation {

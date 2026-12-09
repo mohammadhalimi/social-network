@@ -40,3 +40,26 @@ export const uploadPostMedia = async (file: File): Promise<string> => {
         throw error;
     }
 };
+
+export const uploadChatMedia = async (file: File): Promise<{ success: boolean; url?: string; error?: string }> => {
+    try {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/upload-chat-media`, {
+            method: 'POST',
+            body: formData,
+            credentials: 'include', // ✅ ارسال کوکی برای احراز هویت
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || 'خطا در آپلود فایل');
+        }
+
+        return { success: true, url: data.url };
+    } catch (error: any) {
+        return { success: false, error: error.message || 'خطا در آپلود' };
+    }
+};
