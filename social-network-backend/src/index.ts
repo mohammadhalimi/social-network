@@ -10,6 +10,7 @@ import cookieParser from 'cookie-parser';
 import { initializeSocket } from './socket';
 import uploadRoutes from './routes/upload.route';
 import postsRoutes from './routes/post-media.route';
+import chatMediaRoute from './routes/chat-media.route';
 import storyMediaRoutes from './routes/story-media.route';
 import { chatTypeDefs } from './graphql/schema/chat.schema';
 import { postTypeDefs } from './graphql/schema/post.schema';
@@ -82,7 +83,7 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use('/', uploadRoutes);
 app.use('/', postsRoutes);
 app.use('/', storyMediaRoutes);
-
+app.use(chatMediaRoute);
 app.use('/graphql', (req, res, next) => {
   const token = req.cookies?.token || null;
 

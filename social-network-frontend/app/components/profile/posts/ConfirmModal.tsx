@@ -33,7 +33,7 @@ export const ConfirmModal = ({
             flex
             items-center
             justify-center
-            z-[60]
+            z-60
             p-4
         ">
             <div

@@ -17,6 +17,7 @@ export const chatTypeDefs = `
     IMAGE
     VIDEO
     VOICE
+    FILE
   }
 
   type UserBasic {

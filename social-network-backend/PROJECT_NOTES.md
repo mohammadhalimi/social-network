@@ -350,6 +350,7 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - [x] createGroup (Backend)
 - [x] updateGroupInfo, addMember (Backend)
 - [x] Group management: leaveGroup, removeMember, promoteToAdmin, demoteToMember (Backend)
+- [x] Chat media upload endpoint (`/upload-chat-media`)
 
 ## Tests Written
 
@@ -549,6 +550,8 @@ Future Features
 □ Direct Messages
 □ Groups
 ## Last Updated
-2026-12-08 — Completed Group Management (Backend):
-  - Added `leaveGroup`, `removeMember`, `promoteToAdmin`, `demoteToMember` to `ChatService`.
-  - Added corresponding mutations to `chatMutations`.
+2026-12-09 — Added Chat Media Upload Infrastructure (Backend):
+  - Added `FILE` to `MessageType` enum (for audio, PDF, etc.).
+  - Created `chat-media.service.ts` (multer storage + 50MB limit).
+  - Created `chat-media.route.ts` (`POST /upload-chat-media` with JWT auth).
+  - Registered route in `index.ts`.
