@@ -173,10 +173,10 @@ export const MessageBubble = ({ message, isMine, senderName, onEdit, onDelete }:
                         className={`
                         flex items-center gap-2 p-2 rounded-lg transition-colors
                         ${isMine
-                            ? 
-                            'bg-black/20 text-white hover:bg-black/30'
-                            :
-                            'bg-primary/10 text-primary hover:bg-primary/20'}
+                                ?
+                                'bg-black/20 text-white hover:bg-black/30'
+                                :
+                                'bg-primary/10 text-primary hover:bg-primary/20'}
                         `}
                     >
                         <Paperclip size={16} className="shrink-0" />
@@ -184,13 +184,19 @@ export const MessageBubble = ({ message, isMine, senderName, onEdit, onDelete }:
                     </a>
                 )}
 
+                {message.type === 'VOICE' && message.mediaUrl && (
+                    <div className="w-full">
+                        <AudioPlayer src={message.mediaUrl} isMine={isMine} />
+                    </div>
+                )}
+
                 <div
                     className={`flex items-center gap-2 mt-1 text-[10px]
                     ${isMine
-                    ?
-                    'text-white/70'
-                    :
-                    'text-secondary'}`
+                            ?
+                            'text-white/70'
+                            :
+                            'text-secondary'}`
                     }>
                     <span>{format(new Date(message.createdAt), 'HH:mm')}</span>
                     {message.isEdited && <span>(ویرایش شده)</span>}

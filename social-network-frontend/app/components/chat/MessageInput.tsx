@@ -4,15 +4,26 @@
 import toast from 'react-hot-toast';
 import { useState, useRef } from 'react';
 import { useMutation } from '@apollo/client/react';
-import { uploadChatMedia } from '@/app/lib/upload'; 
-import { Send, Paperclip, Loader2 } from 'lucide-react';
+import { uploadChatMedia } from '@/app/lib/upload';
 import { SEND_MESSAGE } from '@/app/graphql/chat.queries';
+import { useVoiceRecorder } from '@/app/hooks/useVoiceRecorder';
+import { Send, Paperclip, Loader2, Mic, Trash2 } from 'lucide-react';
+
 export const MessageInput = ({ conversationId }: { conversationId: string }) => {
     const [text, setText] = useState('');
     const [isUploading, setIsUploading] = useState(false);
-    const fileInputRef = useRef<HTMLInputElement>(null); // ✅ برای دسترسی به input فایل
-    
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     const [sendMessage, { loading }] = useMutation(SEND_MESSAGE);
+
+    const {
+        isRecording,
+        recordingTime,
+        getAudioBlob,
+        startRecording,
+        stopRecording,
+        cancelRecording,
+    } = useVoiceRecorder();
 
     const handleSend = async () => {
         if (!text.trim()) return;
@@ -34,19 +45,16 @@ export const MessageInput = ({ conversationId }: { conversationId: string }) => 
 
         setIsUploading(true);
         try {
-            // ۱. آپلود فایل
             const uploadResult = await uploadChatMedia(file);
             if (!uploadResult.success || !uploadResult.url) {
                 throw new Error(uploadResult.error);
             }
 
-            // ۲. تعیین نوع پیام بر اساس نوع فایل
             let type: 'IMAGE' | 'VIDEO' | 'AUDIO' | 'FILE' = 'FILE';
             if (file.type.startsWith('image/')) type = 'IMAGE';
             else if (file.type.startsWith('video/')) type = 'VIDEO';
             else if (file.type.startsWith('audio/')) type = 'AUDIO';
 
-            // ۳. ارسال پیام با URL فایل
             await sendMessage({
                 variables: {
                     conversationId,
@@ -60,8 +68,45 @@ export const MessageInput = ({ conversationId }: { conversationId: string }) => 
             toast.error(err.message || 'خطا در آپلود فایل');
         } finally {
             setIsUploading(false);
-            if (fileInputRef.current) fileInputRef.current.value = ''; // پاک کردن input
+            if (fileInputRef.current) fileInputRef.current.value = '';
         }
+    };
+
+    const handleSendVoice = async () => {
+        // ✅ منتظر می‌مونیم تا ضبط متوقف بشه و Blob آماده بشه
+        await stopRecording();
+        
+        const blob = getAudioBlob(); // ✅ Blob رو از Ref می‌گیریم
+        if (!blob) return;
+
+        setIsUploading(true);
+        try {
+            const file = new File([blob], `voice-${Date.now()}.webm`, { type: 'audio/webm' });
+            const uploadResult = await uploadChatMedia(file);
+            if (!uploadResult.success || !uploadResult.url) {
+                throw new Error(uploadResult.error);
+            }
+
+            await sendMessage({
+                variables: {
+                    conversationId,
+                    mediaUrl: uploadResult.url,
+                    type: 'VOICE',
+                },
+            });
+            toast.success('پیام صوتی ارسال شد');
+        } catch (err: any) {
+            toast.error(err.message || 'خطا در ارسال ویس');
+        } finally {
+            setIsUploading(false);
+            cancelRecording(); // پاک کردن State
+        }
+    };
+
+    const formatTime = (seconds: number) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
     };
 
     return (
@@ -73,66 +118,159 @@ export const MessageInput = ({ conversationId }: { conversationId: string }) => 
             max-w-3xl
             mx-auto
             ">
-            {/* ✅ دکمه انتخاب فایل */}
-            <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                className="hidden"
-                accept="image/*,video/*,audio/*,.pdf,.doc,.docx"
-            />
-            <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
-                className="
-                p-2
-                text-secondary
-                hover:text-primary
-                transition-colors
-                disabled:opacity-50
-                ">
-                {isUploading ? <Loader2 size={24} className="animate-spin" /> : <Paperclip size={24} />}
-            </button>
+            {/* ✅ حالت ضبط صدا */}
+            {isRecording ? (
+                <div
+                    className="
+                    flex-1
+                    flex
+                    items-center
+                    justify-between
+                    bg-red-500/10
+                    border
+                    border-red-500/30
+                    rounded-2xl
+                    px-4
+                    py-3
+                    ">
+                    <div
+                        className="
+                        flex
+                        items-center
+                        gap-3
+                        ">
+                        <div
+                            className="
+                            w-2
+                            h-2
+                            bg-red-500
+                            rounded-full
+                            animate-pulse
+                            "/>
+                        <span
+                            className="
+                            text-red-500
+                            font-medium
+                            ">
+                            {formatTime(recordingTime)}
+                        </span>
+                        <span
+                            className="
+                            text-xs
+                            text-red-500/70
+                            ">
+                            در حال ضبط...
+                        </span>
+                    </div>
+                    <button
+                        onClick={cancelRecording}
+                        className="
+                        p-2
+                        text-red-500
+                        hover:bg-red-500/20
+                        rounded-full
+                        transition-colors
+                        "
+                        title="لغو"
+                    >
+                        <Trash2 size={18} />
+                    </button>
+                </div>
+            ) : (
+                /* ✅ حالت عادی */
+                <>
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        className="hidden"
+                        accept="image/*,video/*,audio/*,.pdf,.doc,.docx"
+                    />
+                    <button
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={isUploading}
+                        className="
+                        p-2
+                        text-secondary
+                        hover:text-primary
+                        transition-colors
+                        disabled:opacity-50
+                        ">
+                        {isUploading ? <Loader2 size={24} className="animate-spin" /> : <Paperclip size={24} />}
+                    </button>
 
-            <textarea
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSend();
-                    }
-                }}
-                placeholder="پیام خود را بنویسید..."
-                rows={1}
-                className="
-                flex-1
-                resize-none
-                bg-border/50
-                rounded-2xl
-                px-4
-                py-3
-                text-sm
-                outline-none
-                focus:ring-2
-                focus:ring-primary/40
-                "
-            />
+                    <textarea
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                handleSend();
+                            }
+                        }}
+                        placeholder="پیام خود را بنویسید..."
+                        rows={1}
+                        className="
+                        flex-1
+                        resize-none
+                        bg-border/50
+                        rounded-2xl
+                        px-4
+                        py-3
+                        text-sm
+                        outline-none
+                        focus:ring-2
+                        focus:ring-primary/40
+                        "
+                    />
+                </>
+            )}
 
-            <button
-                onClick={handleSend}
-                disabled={loading || !text.trim()}
-                className="
-                p-3
-                bg-primary
-                text-white
-                rounded-full
-                hover:bg-secondary
-                disabled:opacity-50
-                transition-colors
-                ">
-                <Send size={20} />
-            </button>
+            {/* ✅ دکمه‌های ارسال و ضبط */}
+            {text.trim() ? (
+                <button
+                    onClick={handleSend}
+                    disabled={loading}
+                    className="
+                    p-3
+                    bg-primary
+                    text-white
+                    rounded-full
+                    hover:bg-secondary
+                    disabled:opacity-50
+                    transition-colors
+                    ">
+                    <Send size={20} />
+                </button>
+            ) : isRecording ? (
+                <button
+                    onClick={handleSendVoice}
+                    disabled={isUploading}
+                    className="
+                    p-3
+                    bg-green-500
+                    text-white
+                    rounded-full
+                    hover:bg-green-600
+                    disabled:opacity-50
+                    transition-colors
+                    ">
+                    {isUploading ? <Loader2 size={20} className="animate-spin" /> : <Send size={20} />}
+                </button>
+            ) : (
+                <button
+                    onClick={startRecording}
+                    className="
+                    p-3
+                    bg-primary
+                    text-white
+                    rounded-full
+                    hover:bg-secondary
+                    transition-colors
+                    ">
+                    <Mic size={20} />
+                </button>
+            )}
         </div>
     );
 };

@@ -250,6 +250,8 @@ story/
 - [x] Remove member (confirm modal)
 - [x] Leave group (confirm modal)
 - [x] Media upload endpoint (`/upload-chat-media`)
+- [x] Record and send voice messages (MediaRecorder)
+- [x] Custom audio player (Telegram-like UI)
 
 ## Tests Written
 
@@ -454,7 +456,8 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-09 — Added Chat Media Upload (Backend):
-  - Added `AUDIO` and `FILE` to `MessageType` enum.
-  - Created `chat-media.service.ts` and `chat-media.route.ts`.
-  - Registered route in `index.ts`.
+2026-12-13 — Added Voice Recording & Custom Audio Player:
+  - Created `useVoiceRecorder` hook (MediaRecorder API + timer).
+  - Updated `MessageInput` with Voice Recording UI (mic, timer, cancel, send).
+  - Redesigned `AudioPlayer` to match Telegram (waveform, play button on left, seek).
+  - Fixed the first-time send bug using `useRef` and Promise-based `stopRecording`.
