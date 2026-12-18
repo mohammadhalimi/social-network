@@ -34,11 +34,21 @@ src/app/
 │ └── search/ # Search page
 │
 ├── components/
-│ ├── chat/              
-│ │   ├── ConversationList.tsx
-│ │   ├── MessageList.tsx
-│ │   ├── MessageBubble.tsx
-│ │   └── MessageInput.tsx
+├── chat/
+│   ├── [id]/                    # ✅ جدید (اتاق چت)
+│   │   ├── ChatHeader.tsx
+│   │   ├── ChatBlockedBanner.tsx
+│   │   └── useChatRoom.ts
+│   ├── AddMemberModal.tsx
+│   ├── AudioPlayer.tsx
+│   ├── ConversationList.tsx
+│   ├── CreateGroupModal.tsx
+│   ├── EditMessageModal.tsx
+│   ├── GroupInfoModal.tsx
+│   ├── MemberItem.tsx
+│   ├── MessageBubble.tsx
+│   ├── MessageInput.tsx
+│   └── MessageList.tsx
 │ ├── layout/ # Shared layout components
 │ │ └── Header.tsx
 │ │ └── BottomNav.tsx
@@ -458,9 +468,8 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-18 — Completed Block User UI (Frontend):
-  - Added `blockedByMe` to `IConversation` and `GET_CONVERSATIONS`.
-  - Added Block button in chat header (private chats only).
-  - Used `ConfirmModal` for block confirmation.
-  - Displayed different messages for `isBlockedByMe` vs `isBlockedByThem`.
-  - Disabled message input when blocked.
+2026-12-19 — Refactored Chat Room into sub-components:
+  - Created `app/components/chat/[id]/useChatRoom.ts` (all logic: queries, state, socket, handlers).
+  - Created `ChatHeader.tsx` and `ChatBlockedBanner.tsx`.
+  - Simplified `app/messages/[id]/page.tsx` to layout-only.
+  - Follows Feature-Based convention (sub-folder for chat room).
