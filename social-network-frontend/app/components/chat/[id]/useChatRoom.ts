@@ -14,6 +14,7 @@ import {
     DELETE_MESSAGE,
     BLOCK_USER,
     IMessage,
+    UNBLOCK_USER,
 } from '@/app/graphql/chat.queries';
 
 export const useChatRoom = () => {
@@ -38,6 +39,8 @@ export const useChatRoom = () => {
         variables: { conversationId, limit: 50, offset: 0 },
         skip: !conversationId,
     });
+
+    const [unblockUserMutation] = useMutation(UNBLOCK_USER, { refetchQueries: ['GetConversations'] });
 
     const { data: convData } = useQuery(GET_CONVERSATIONS, {
         variables: { limit: 100, offset: 0 },
@@ -85,18 +88,31 @@ export const useChatRoom = () => {
 
         const handleNewMessage = (payload: any) => {
             if (payload.conversationId !== conversationId) return;
-            client.cache.modify({
-                fields: {
-                    getMessages(existingMessages = [], { toReference }) {
-                        const newMessageRef = toReference(payload.message);
-                        const isDuplicate = existingMessages.some(
-                            (msgRef: any) => msgRef.__ref === newMessageRef?.__ref
-                        );
-                        if (isDuplicate) return existingMessages;
-                        return [newMessageRef, ...existingMessages];
-                    },
+
+            const newMessage = {
+                __typename: 'Message',
+                ...payload.message,
+            };
+
+            client.cache.updateQuery(
+                {
+                    query: GET_MESSAGES,
+                    variables: { conversationId, limit: 50, offset: 0 },
                 },
-            });
+                (existing: any) => {
+                    // کش هنوز پر نشده
+                    if (!existing?.getMessages) return existing;
+
+                    const isDuplicate = existing.getMessages.some(
+                        (msg: any) => msg?.id === newMessage.id
+                    );
+                    if (isDuplicate) return existing;
+
+                    return {
+                        getMessages: [newMessage, ...existing.getMessages],
+                    };
+                }
+            );
         };
 
         const handleMessageEdited = (editedMessage: any) => {
@@ -170,6 +186,18 @@ export const useChatRoom = () => {
         }
     };
 
+    const handleUnblock = async () => {
+        if (!otherParticipant) return;
+        try {
+            await unblockUserMutation({ variables: { userId: otherParticipant.user.id } });
+            toast.success('کاربر آنبلاک شد');
+            setIsBlockedByMe(false);
+            setIsBlocked(false);
+        } catch (err: any) {
+            toast.error(err.message || 'خطا در آنبلاک کردن');
+        }
+    };
+
     return {
         // data
         conversation,
@@ -199,5 +227,6 @@ export const useChatRoom = () => {
         handleSaveEdit,
         handleConfirmDelete,
         router,
+        handleUnblock,
     };
 };

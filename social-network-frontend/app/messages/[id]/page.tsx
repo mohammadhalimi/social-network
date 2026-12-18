@@ -38,6 +38,7 @@ export default function ChatRoomPage() {
         handleSaveEdit,
         handleConfirmDelete,
         router,
+        handleUnblock,
     } = useChatRoom();
 
     if (loading) {
@@ -83,7 +84,7 @@ export default function ChatRoomPage() {
             </div>
 
             {isBlocked || isBlockedByMe ? (
-                <ChatBlockedBanner isBlockedByMe={isBlockedByMe} />
+                <ChatBlockedBanner isBlockedByMe={isBlockedByMe} onUnblock={handleUnblock}/>
             ) : (
                 <div className="p-4 bg-card border-t border-border">
                     <MessageInput conversationId={conversationId} onBlocked={() => setIsBlocked(true)} />

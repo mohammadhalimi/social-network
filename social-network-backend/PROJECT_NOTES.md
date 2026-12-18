@@ -353,6 +353,8 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - [x] Chat media upload endpoint (`/upload-chat-media`)
 - [x] blockUser / unblockUser (Backend)
 - [x] blockedByMe field on Conversation
+- [x] unblockUser (Backend)
+- [x] Socket security: membership check on `chat:join`
 
 ## Tests Written
 
@@ -552,8 +554,8 @@ Future Features
 □ Direct Messages
 □ Groups
 ## Last Updated
-2026-12-18 — Completed Block User (Backend):
-  - Added `blockedByMe` field to `Conversation` type.
-  - Updated `getConversations` to include `blockedByMe`.
-  - Added `unblockUser` service and mutation.
-  - Updated `sendMessage` to throw error when either user is blocked.
+2026-12-19 — Completed Block/Unblock & Security Fixes (Backend):
+  - Added `unblockUser` mutation.
+  - Updated `chat:join` to verify membership before joining (security fix).
+  - Removed redundant `chat:editMessage`/`chat:deleteMessage` socket listeners (handled by mutations).
+  - Added env checks (`JWT_SECRET`, `CLIENT_URL`).

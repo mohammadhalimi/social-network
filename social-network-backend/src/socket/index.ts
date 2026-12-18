@@ -2,16 +2,22 @@
 import jwt from 'jsonwebtoken';
 import { Server as HTTPServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
+import prisma from '../lib/prisma';
 
 let io: SocketIOServer;
 
-// ✅ تغییر ۱: Map از Set استفاده کند (هر کاربر می‌تواند چند socket داشته باشد)
+// هر کاربر می‌تواند چند socket داشته باشد (چند تب / چند دستگاه)
 const userSocketMap = new Map<string, Set<string>>();
 
 export function initializeSocket(httpServer: HTTPServer) {
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+        throw new Error('JWT_SECRET is not set');
+    }
+
     io = new SocketIOServer(httpServer, {
         cors: {
-            origin: 'http://localhost:3000',
+            origin: process.env.CLIENT_URL || 'http://localhost:3000',
             credentials: true,
         },
     });
@@ -25,9 +31,7 @@ export function initializeSocket(httpServer: HTTPServer) {
 
         if (token) {
             try {
-                const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret') as {
-                    userId: string;
-                };
+                const decoded = jwt.verify(token, jwtSecret) as { userId: string };
                 userId = decoded.userId;
             } catch {
                 console.log('❌ توکن سوکت نامعتبر است');
@@ -39,42 +43,53 @@ export function initializeSocket(httpServer: HTTPServer) {
             return;
         }
 
-        // ✅ تغییر ۲: اضافه کردن socket.id به Set کاربر
-        if (!userSocketMap.has(userId)) {
-            userSocketMap.set(userId, new Set());
+        // برای اینکه TypeScript در callbackها بداند userId حتماً string است
+        const currentUserId: string = userId;
+
+        // اضافه کردن socket.id به Set کاربر
+        if (!userSocketMap.has(currentUserId)) {
+            userSocketMap.set(currentUserId, new Set());
         }
-        userSocketMap.get(userId)!.add(socket.id);
+        userSocketMap.get(currentUserId)!.add(socket.id);
 
-        console.log(`🔌 کاربر ${userId} به سوکت متصل شد (socket: ${socket.id})`);
+        console.log(`🔌 کاربر ${currentUserId} به سوکت متصل شد (socket: ${socket.id})`);
 
-        // ✅ رویدادهای چت
-        socket.on('chat:join', (conversationId: string) => {
-            socket.join(`conversation:${conversationId}`);
+        // ✅ join فقط برای اعضای همان چت
+        socket.on('chat:join', async (conversationId: string) => {
+            try {
+                if (typeof conversationId !== 'string') return;
+
+                const participant = await prisma.conversationParticipant.findUnique({
+                    where: {
+                        conversationId_userId: { conversationId, userId: currentUserId },
+                    },
+                });
+
+                if (!participant) return; // عضو نیست، join نمی‌شود
+
+                socket.join(`conversation:${conversationId}`);
+            } catch (err) {
+                console.error('chat:join error:', err);
+            }
         });
 
         socket.on('chat:leave', (conversationId: string) => {
+            if (typeof conversationId !== 'string') return;
             socket.leave(`conversation:${conversationId}`);
         });
 
         socket.on('disconnect', () => {
-            // ✅ تغییر ۳: فقط socket.id فعلی را حذف کن، نه کل کاربر
-            const sockets = userSocketMap.get(userId!);
+            // فقط socket.id فعلی را حذف کن، نه کل کاربر
+            const sockets = userSocketMap.get(currentUserId);
             if (sockets) {
                 sockets.delete(socket.id);
-                // اگر دیگر هیچ socket ای برای این کاربر نماند، کلید را حذف کن
                 if (sockets.size === 0) {
-                    userSocketMap.delete(userId!);
+                    userSocketMap.delete(currentUserId);
                 }
             }
-            console.log(`🔌 کاربر ${userId} از سوکت قطع شد (socket: ${socket.id})`);
-        });
-        socket.on('chat:editMessage', (payload: { conversationId: string; message: any }) => {
-            io.to(`conversation:${payload.conversationId}`).emit('chat:messageEdited', payload.message);
+            console.log(`🔌 کاربر ${currentUserId} از سوکت قطع شد (socket: ${socket.id})`);
         });
 
-        socket.on('chat:deleteMessage', (payload: { conversationId: string; messageId: string }) => {
-            io.to(`conversation:${payload.conversationId}`).emit('chat:messageDeleted', payload.messageId);
-        });
     });
 
     return io;
@@ -87,14 +102,13 @@ export function initializeSocket(httpServer: HTTPServer) {
 export function emitToUser(userId: string, event: string, payload: any) {
     const sockets = userSocketMap.get(userId);
     if (sockets && io) {
-        // ✅ ارسال به همه‌ی socket های کاربر
         sockets.forEach((socketId) => {
             io.to(socketId).emit(event, payload);
         });
     }
 }
 
-// ✅ تابع جدید برای دسترسی به io در Resolverها
+// دسترسی به io در Resolverها
 export function getIO(): SocketIOServer {
     if (!io) throw new Error('Socket.IO not initialized');
     return io;

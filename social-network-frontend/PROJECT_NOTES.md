@@ -264,6 +264,8 @@ story/
 - [x] Custom audio player (Telegram-like UI)
 - [x] Block user with confirmation modal
 - [x] Different message for blocker vs blocked
+- [x] Unblock user from blocked banner
+- [x] Fixed real-time new message cache update
 
 ## Tests Written
 
@@ -468,8 +470,7 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-19 — Refactored Chat Room into sub-components:
-  - Created `app/components/chat/[id]/useChatRoom.ts` (all logic: queries, state, socket, handlers).
-  - Created `ChatHeader.tsx` and `ChatBlockedBanner.tsx`.
-  - Simplified `app/messages/[id]/page.tsx` to layout-only.
-  - Follows Feature-Based convention (sub-folder for chat room).
+2026-12-19 — Completed Unblock UI & Fixed Real-time Bug (Frontend):
+  - Added `handleUnblock` in `useChatRoom`.
+  - Wired `onUnblock` to `ChatBlockedBanner`.
+  - Fixed `__ref` runtime error in `handleNewMessage` using `cache.updateQuery` + `__typename`.
