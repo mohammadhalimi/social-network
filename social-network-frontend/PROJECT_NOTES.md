@@ -252,6 +252,8 @@ story/
 - [x] Media upload endpoint (`/upload-chat-media`)
 - [x] Record and send voice messages (MediaRecorder)
 - [x] Custom audio player (Telegram-like UI)
+- [x] Block user with confirmation modal
+- [x] Different message for blocker vs blocked
 
 ## Tests Written
 
@@ -456,8 +458,9 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-13 — Added Voice Recording & Custom Audio Player:
-  - Created `useVoiceRecorder` hook (MediaRecorder API + timer).
-  - Updated `MessageInput` with Voice Recording UI (mic, timer, cancel, send).
-  - Redesigned `AudioPlayer` to match Telegram (waveform, play button on left, seek).
-  - Fixed the first-time send bug using `useRef` and Promise-based `stopRecording`.
+2026-12-18 — Completed Block User UI (Frontend):
+  - Added `blockedByMe` to `IConversation` and `GET_CONVERSATIONS`.
+  - Added Block button in chat header (private chats only).
+  - Used `ConfirmModal` for block confirmation.
+  - Displayed different messages for `isBlockedByMe` vs `isBlockedByThem`.
+  - Disabled message input when blocked.

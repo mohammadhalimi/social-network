@@ -61,18 +61,38 @@ export class ChatService {
     }
 
     // ✅ ارسال پیام
-    async sendMessage(conversationId: string, senderId: string, content?: string, mediaUrl?: string, type: 'TEXT' | 'IMAGE' | 'VIDEO' | 'VOICE' = 'TEXT') {
+    async sendMessage(conversationId: string, senderId: string, content?: string, mediaUrl?: string, type: 'TEXT' | 'IMAGE' | 'VIDEO' | 'VOICE' | 'AUDIO' | 'FILE' = 'TEXT') {
         const participant = await prisma.conversationParticipant.findUnique({
             where: { conversationId_userId: { conversationId, userId: senderId } }
         });
         if (!participant || participant.isDeleted) throw new Error('شما عضو این چت نیستید.');
+
+        // ✅ چک کردن بلاک (دوطرفه) - این بخش باید اضافه بشه
+        const conversation = await prisma.conversation.findUnique({
+            where: { id: conversationId },
+            include: { participants: true }
+        });
+
+        if (conversation?.type === 'PRIVATE') {
+            const otherParticipant = conversation.participants.find(p => p.userId !== senderId);
+            if (otherParticipant) {
+                const isBlocked = await prisma.block.findFirst({
+                    where: {
+                        OR: [
+                            { blockerId: senderId, blockedId: otherParticipant.userId },
+                            { blockerId: otherParticipant.userId, blockedId: senderId }
+                        ]
+                    }
+                });
+                if (isBlocked) throw new Error('امکان ارسال پیام به این کاربر وجود ندارد.');
+            }
+        }
 
         const message = await prisma.message.create({
             data: { conversationId, senderId, content, mediaUrl, type },
             include: { sender: true }
         });
 
-        // آپدیت lastMessage تو چت
         await prisma.conversation.update({
             where: { id: conversationId },
             data: { lastMessageId: message.id }
@@ -80,6 +100,7 @@ export class ChatService {
 
         return message;
     }
+
 
     // ✅ ادیت پیام
     async editMessage(messageId: string, userId: string, content: string) {
@@ -237,6 +258,11 @@ export class ChatService {
         return prisma.conversationParticipant.update({
             where: { conversationId_userId: { conversationId, userId: targetUserId } },
             data: { role: 'MEMBER' }
+        });
+    }
+    async unblockUser(blockerId: string, blockedId: string) {
+        await prisma.block.deleteMany({
+            where: { blockerId, blockedId }
         });
     }
 }

@@ -63,6 +63,7 @@ export const chatTypeDefs = `
     createdAt: String!
     updatedAt: String!
     unreadCount: Int! # ✅ تعداد پیام‌های خوانده‌نشده
+    blockedByMe: Boolean! 
   }
 
   type MessageResponse {

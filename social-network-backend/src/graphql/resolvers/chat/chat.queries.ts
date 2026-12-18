@@ -21,10 +21,29 @@ export const chatQueries = {
             skip: offset,
         });
 
-        return conversations.map((conv: any) => ({
+        // ✅ اول blockedByMe رو حساب کن
+        const enhancedConversations = await Promise.all(
+            conversations.map(async (conv: any) => {
+                let blockedByMe = false;
+                if (conv.type === 'PRIVATE') {
+                    const other = conv.participants.find((p: any) => p.userId !== userId);
+                    if (other) {
+                        const block = await prisma.block.findFirst({
+                            where: { blockerId: userId, blockedId: other.userId }
+                        });
+                        blockedByMe = !!block;
+                    }
+                }
+                return { ...conv, blockedByMe };
+            })
+        );
+
+        // ✅ بعد همه چیز رو فرمت کن
+        return enhancedConversations.map((conv: any) => ({
             ...conv,
-            createdAt: new Date(conv.createdAt).toISOString(), // ✅ این خط
-            updatedAt: new Date(conv.updatedAt).toISOString(), // ✅ و این خط
+            createdAt: new Date(conv.createdAt).toISOString(),
+            updatedAt: new Date(conv.updatedAt).toISOString(),
+            blockedByMe: conv.blockedByMe,
             participants: conv.participants.map((p: any) => ({
                 ...p,
                 user: mapUser(p.user)
@@ -57,8 +76,8 @@ export const chatQueries = {
 
         return messages.map((msg: any) => ({
             ...msg,
-            createdAt: new Date(msg.createdAt).toISOString(), // ✅ تبدیل به ISO
-            editedAt: msg.editedAt ? new Date(msg.editedAt).toISOString() : null, // ✅
+            createdAt: new Date(msg.createdAt).toISOString(),
+            editedAt: msg.editedAt ? new Date(msg.editedAt).toISOString() : null,
             sender: mapUser(msg.sender)
         }));
     },

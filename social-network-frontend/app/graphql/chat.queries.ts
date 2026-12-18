@@ -52,6 +52,7 @@ export interface IConversation {
     createdAt: string;
     updatedAt: string;
     unreadCount: number;
+    blockedByMe : boolean;
 }
 
 // =============================================
@@ -75,6 +76,7 @@ export const GET_CONVERSATIONS: TypedDocumentNode<GetConversationsResponse, GetC
       createdAt
       updatedAt
       unreadCount
+      blockedByMe
       lastMessage {
         id
         content
@@ -311,6 +313,22 @@ export interface BlockUserVariables {
 export const BLOCK_USER: TypedDocumentNode<BlockUserResponse, BlockUserVariables> = gql`
   mutation BlockUser($userId: ID!) {
     blockUser(userId: $userId) {
+      success
+      message
+    }
+  }
+`;
+
+export interface UnblockUserResponse {
+    unblockUser: { success: boolean; message: string };
+}
+export interface UnblockUserVariables {
+    userId: string;
+}
+
+export const UNBLOCK_USER: TypedDocumentNode<UnblockUserResponse, UnblockUserVariables> = gql`
+  mutation UnblockUser($userId: ID!) {
+    unblockUser(userId: $userId) {
       success
       message
     }

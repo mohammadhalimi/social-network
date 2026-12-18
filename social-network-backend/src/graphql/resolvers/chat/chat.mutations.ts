@@ -99,6 +99,11 @@ export const chatMutations = {
         await chatService.blockUser(currentUserId, userId);
         return { success: true, message: 'کاربر بلاک شد.' };
     },
+    unblockUser: async (_: any, { userId }: any, context: any) => {
+        const currentUserId = requireAuth(context);
+        await chatService.unblockUser(currentUserId, userId);
+        return { success: true, message: 'کاربر آنبلاک شد.' };
+    },
     createGroup: async (_: any, { name, description, avatar, memberIds }: any, context: any) => {
         const userId = requireAuth(context);
         const conversation = await chatService.createGroup(userId, name, description, avatar, memberIds);
@@ -135,7 +140,7 @@ export const chatMutations = {
         await chatService.leaveGroup(conversationId, userId);
         return { success: true, message: 'از گروه خارج شدید.' };
     },
-       removeMember: async (_: any, { conversationId, userId }: any, context: any) => {
+    removeMember: async (_: any, { conversationId, userId }: any, context: any) => {
         const requesterId = requireAuth(context);
         await chatService.removeMember(conversationId, requesterId, userId);
         return { success: true, message: 'عضو با موفقیت حذف شد.' };

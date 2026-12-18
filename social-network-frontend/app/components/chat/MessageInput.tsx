@@ -9,11 +9,15 @@ import { SEND_MESSAGE } from '@/app/graphql/chat.queries';
 import { useVoiceRecorder } from '@/app/hooks/useVoiceRecorder';
 import { Send, Paperclip, Loader2, Mic, Trash2 } from 'lucide-react';
 
-export const MessageInput = ({ conversationId }: { conversationId: string }) => {
+interface MessageInputProps {
+    conversationId: string;
+    onBlocked?: () => void; // ✅ کال‌بک برای وقتی کاربر بلاک شده
+}
+
+export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) => {
     const [text, setText] = useState('');
     const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
-
     const [sendMessage, { loading }] = useMutation(SEND_MESSAGE);
 
     const {
@@ -27,13 +31,17 @@ export const MessageInput = ({ conversationId }: { conversationId: string }) => 
 
     const handleSend = async () => {
         if (!text.trim()) return;
-
         try {
             await sendMessage({
                 variables: { conversationId, content: text, type: 'TEXT' },
             });
             setText('');
-        } catch (err) {
+        } catch (err: any) {
+            // ✅ چک کردن خطای بلاک
+            if (err.message?.includes('امکان ارسال پیام')) {
+                onBlocked?.(); // ✅ به والد خبر بده
+                return;
+            }
             toast.error('خطا در ارسال پیام');
         }
     };
@@ -75,7 +83,7 @@ export const MessageInput = ({ conversationId }: { conversationId: string }) => 
     const handleSendVoice = async () => {
         // ✅ منتظر می‌مونیم تا ضبط متوقف بشه و Blob آماده بشه
         await stopRecording();
-        
+
         const blob = getAudioBlob(); // ✅ Blob رو از Ref می‌گیریم
         if (!blob) return;
 
