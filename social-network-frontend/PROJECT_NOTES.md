@@ -470,5 +470,9 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-19 — Fixed Online Status on Logout (Frontend):
-  - `useLogout` now emits `user:logout` and calls `socket.disconnect()`.
+2026-12-19 — Global Chat Listener & Online Status Fix (Frontend):
+  - Created `useGlobalChatListener` hook (global `chat:newMessage`).
+  - Added `GlobalListeners` component in `Providers`.
+  - Removed `chat:newMessage` listener from `useChatRoom` (now handled globally).
+  - Split `chat:join`/`chat:leave` into a separate `useEffect` (only depends on `conversationId`).
+  - `useLogout` emits `user:logout` and disconnects socket.

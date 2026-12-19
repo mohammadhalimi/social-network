@@ -8,6 +8,7 @@ import { Provider as ReduxProvider } from 'react-redux';
 import AuthChecker from '../components/auth/AuthChecker';
 import { SocketProvider } from '../providers/SocketProvider';
 import { ThemeInitializer } from '../components/ThemeInitializer';
+import GlobalListeners from '../components/chat/GlobalListeners';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <SocketProvider> {/* ✅ اضافه شد */}
           <AuthChecker />
           <ThemeInitializer />
+          <GlobalListeners />
           {children}
           <Toaster
             position="top-center"

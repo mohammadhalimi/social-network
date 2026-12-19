@@ -35,7 +35,7 @@ export const useChatRoom = () => {
     const [isBlockConfirmOpen, setIsBlockConfirmOpen] = useState(false);
 
     // ✅ Queryها
-    const { data, loading, error, client, refetch } = useQuery(GET_MESSAGES, {
+    const { data, loading, error, client } = useQuery(GET_MESSAGES, {
         variables: { conversationId, limit: 50, offset: 0 },
         skip: !conversationId,
     });
@@ -98,38 +98,17 @@ export const useChatRoom = () => {
         };
     }, [socket, otherParticipant]);
 
+    // ✅ effect جدا برای chat:join (فقط به conversationId نیاز داره)
     useEffect(() => {
-        if (!socket || !conversationId || !otherParticipant) return;
+        if (!socket || !conversationId) return;
         socket.emit('chat:join', conversationId);
-
-        const handleNewMessage = (payload: any) => {
-            if (payload.conversationId !== conversationId) return;
-
-            const newMessage = {
-                __typename: 'Message',
-                ...payload.message,
-            };
-
-            client.cache.updateQuery(
-                {
-                    query: GET_MESSAGES,
-                    variables: { conversationId, limit: 50, offset: 0 },
-                },
-                (existing: any) => {
-                    // کش هنوز پر نشده
-                    if (!existing?.getMessages) return existing;
-
-                    const isDuplicate = existing.getMessages.some(
-                        (msg: any) => msg?.id === newMessage.id
-                    );
-                    if (isDuplicate) return existing;
-
-                    return {
-                        getMessages: [newMessage, ...existing.getMessages],
-                    };
-                }
-            );
+        return () => {
+            socket.emit('chat:leave', conversationId);
         };
+    }, [socket, conversationId]);
+
+    useEffect(() => {
+        if (!socket || !otherParticipant) return;
 
         const handleMessageEdited = (editedMessage: any) => {
             client.cache.modify({
@@ -167,19 +146,16 @@ export const useChatRoom = () => {
             }
         };
 
-        socket.on('chat:newMessage', handleNewMessage);
         socket.on('chat:messageEdited', handleMessageEdited);
         socket.on('chat:messageDeleted', handleMessageDeleted);
         socket.on('user:blockedBy', handleBlockedBy);      // ✅
         socket.on('user:unblockedBy', handleUnblockedBy);
 
         return () => {
-            socket.off('chat:newMessage', handleNewMessage);
             socket.off('chat:messageEdited', handleMessageEdited);
             socket.off('chat:messageDeleted', handleMessageDeleted);
             socket.off('user:blockedBy', handleBlockedBy);      // ✅
             socket.off('user:unblockedBy', handleUnblockedBy);
-            socket.emit('chat:leave', conversationId);
         };
     }, [socket, conversationId, client, otherParticipant]);
 

@@ -1,4 +1,5 @@
 import { getIO } from '../../../socket';
+import prisma from '../../../lib/prisma';
 import { mapUser } from '../helpers/mapUser';
 import { requireAuth } from '../try-catch/requireAuth';
 import { ChatService } from '../../../modules/chat/chat.service';
@@ -41,16 +42,22 @@ export const chatMutations = {
             ...message,
             createdAt: new Date(message.createdAt).toISOString(),
             editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
-            sender: mapUser(message.sender)
+            sender: mapUser(message.sender),
         };
 
-        // ✅ ارسال پیام به همه شرکت‌کننده‌های چت از طریق Socket
+        // ✅ ارسال پیام به room شخصی همه اعضا (همه تب‌ها و دستگاه‌ها)
         try {
-            const io = getIO();
-            io.to(`conversation:${conversationId}`).emit('chat:newMessage', {
-                conversationId,
-                message: formattedMessage
+            const participants = await prisma.conversationParticipant.findMany({
+                where: { conversationId },
+                select: { userId: true },
             });
+
+            const io = getIO();
+            const payload = { conversationId, message: formattedMessage };
+
+            for (const p of participants) {
+                io.to(`user:${p.userId}`).emit('chat:newMessage', payload);
+            }
         } catch (err) {
             console.error('Socket error:', err);
         }
@@ -58,7 +65,7 @@ export const chatMutations = {
         return {
             success: true,
             message: 'پیام ارسال شد.',
-            messageData: formattedMessage
+            messageData: formattedMessage,
         };
     },
 

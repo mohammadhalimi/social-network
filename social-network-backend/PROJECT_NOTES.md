@@ -555,5 +555,8 @@ Future Features
 □ Groups
 
 ## Last Updated
-2026-12-19 — Fixed Online Status on Logout (Backend):
-  - `logout` resolver now disconnects all user sockets via `getIO().in('user:...').disconnectSockets(true)`.
+2026-12-19 — Global Chat Listener & Online Status Fix (Backend):
+  - `sendMessage` emits `chat:newMessage` to `user:${userId}` rooms (all tabs/devices).
+  - `blockUser`/`unblockUser` emit `user:blockedBy`/`user:unblockedBy` to target user.
+  - `logout` disconnects all user sockets via `getIO().in('user:...').disconnectSockets(true)`.
+  - `socket.join('user:${userId}')` added for direct user rooms.
