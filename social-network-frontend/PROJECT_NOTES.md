@@ -470,6 +470,6 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-19 — Completed Online Status (Frontend):
-  - Added `user:getOnlineStatus` in `useChatRoom`.
-  - Listening to `user:onlineStatus` for initial online state.
+2026-12-19 — Added Real-time Block/Unblock (Frontend):
+  - Added `handleBlockedBy` and `handleUnblockedBy` in `useChatRoom`.
+  - Listening to `user:blockedBy` / `user:unblockedBy`.

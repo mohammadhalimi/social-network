@@ -51,7 +51,7 @@ export function initializeSocket(httpServer: HTTPServer) {
             userSocketMap.set(currentUserId, new Set());
         }
         userSocketMap.get(currentUserId)!.add(socket.id);
-
+        socket.join(`user:${currentUserId}`);
         console.log(`🔌 کاربر ${currentUserId} به سوکت متصل شد (socket: ${socket.id})`);
         // ✅ اعلام آنلاین شدن به همه
         socket.broadcast.emit('user:online', { userId: currentUserId });

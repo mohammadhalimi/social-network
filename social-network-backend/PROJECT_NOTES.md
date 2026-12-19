@@ -553,7 +553,8 @@ Future Features
 □ Saved Posts
 □ Direct Messages
 □ Groups
+
 ## Last Updated
-2026-12-19 — Completed Online Status (Backend):
-  - Added `user:online` and `user:offline` socket broadcasts.
-  - Added `user:getOnlineStatus` / `user:onlineStatus` for initial status.
+2026-12-19 — Added Real-time Block/Unblock (Backend):
+  - Added `socket.join('user:${userId}')` for direct user rooms.
+  - `blockUser` and `unblockUser` now emit `user:blockedBy` / `user:unblockedBy`.

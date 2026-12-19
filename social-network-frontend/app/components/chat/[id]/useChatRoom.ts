@@ -97,9 +97,9 @@ export const useChatRoom = () => {
             socket.off('user:onlineStatus', handleStatus);
         };
     }, [socket, otherParticipant]);
-    
+
     useEffect(() => {
-        if (!socket || !conversationId) return;
+        if (!socket || !conversationId || !otherParticipant) return;
         socket.emit('chat:join', conversationId);
 
         const handleNewMessage = (payload: any) => {
@@ -152,18 +152,36 @@ export const useChatRoom = () => {
                 },
             });
         };
+        // ✅ هندلرهای بلاک و آنبلاک
+        const handleBlockedBy = (data: { blockedBy: string }) => {
+            if (data.blockedBy === otherParticipant.user.id) {
+                setIsBlocked(true);
+                setIsBlockedByMe(false);
+            }
+        };
+
+        const handleUnblockedBy = (data: { unblockedBy: string }) => {
+            if (data.unblockedBy === otherParticipant.user.id) {
+                setIsBlocked(false);
+                setIsBlockedByMe(false);
+            }
+        };
 
         socket.on('chat:newMessage', handleNewMessage);
         socket.on('chat:messageEdited', handleMessageEdited);
         socket.on('chat:messageDeleted', handleMessageDeleted);
+        socket.on('user:blockedBy', handleBlockedBy);      // ✅
+        socket.on('user:unblockedBy', handleUnblockedBy);
 
         return () => {
             socket.off('chat:newMessage', handleNewMessage);
             socket.off('chat:messageEdited', handleMessageEdited);
             socket.off('chat:messageDeleted', handleMessageDeleted);
+            socket.off('user:blockedBy', handleBlockedBy);      // ✅
+            socket.off('user:unblockedBy', handleUnblockedBy);
             socket.emit('chat:leave', conversationId);
         };
-    }, [socket, conversationId, client]);
+    }, [socket, conversationId, client, otherParticipant]);
 
     // ✅ Handlerها
     const handleBlock = async () => {

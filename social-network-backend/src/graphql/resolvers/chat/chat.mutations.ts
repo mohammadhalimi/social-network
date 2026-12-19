@@ -97,11 +97,24 @@ export const chatMutations = {
     blockUser: async (_: any, { userId }: any, context: any) => {
         const currentUserId = requireAuth(context);
         await chatService.blockUser(currentUserId, userId);
+        try {
+            const io = getIO();
+            // به همه socket های کاربر هدف بفرست
+            io.to(`user:${userId}`).emit('user:blockedBy', { blockedBy: currentUserId });
+        } catch (err) {
+            console.error('Socket error:', err);
+        }
         return { success: true, message: 'کاربر بلاک شد.' };
     },
     unblockUser: async (_: any, { userId }: any, context: any) => {
         const currentUserId = requireAuth(context);
         await chatService.unblockUser(currentUserId, userId);
+        try {
+            const io = getIO();
+            io.to(`user:${userId}`).emit('user:unblockedBy', { unblockedBy: currentUserId });
+        } catch (err) {
+            console.error('Socket error:', err);
+        }
         return { success: true, message: 'کاربر آنبلاک شد.' };
     },
     createGroup: async (_: any, { name, description, avatar, memberIds }: any, context: any) => {
