@@ -79,7 +79,7 @@ export function initializeSocket(httpServer: HTTPServer) {
             socket.leave(`conversation:${conversationId}`);
         });
 
-        socket.on('disconnect', () => {
+        socket.on('disconnect', ()=> {
             // فقط socket.id فعلی را حذف کن، نه کل کاربر
             const sockets = userSocketMap.get(currentUserId);
             if (sockets) {

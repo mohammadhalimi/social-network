@@ -555,6 +555,5 @@ Future Features
 □ Groups
 
 ## Last Updated
-2026-12-19 — Added Real-time Block/Unblock (Backend):
-  - Added `socket.join('user:${userId}')` for direct user rooms.
-  - `blockUser` and `unblockUser` now emit `user:blockedBy` / `user:unblockedBy`.
+2026-12-19 — Fixed Online Status on Logout (Backend):
+  - `logout` resolver now disconnects all user sockets via `getIO().in('user:...').disconnectSockets(true)`.

@@ -470,6 +470,5 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-19 — Added Real-time Block/Unblock (Frontend):
-  - Added `handleBlockedBy` and `handleUnblockedBy` in `useChatRoom`.
-  - Listening to `user:blockedBy` / `user:unblockedBy`.
+2026-12-19 — Fixed Online Status on Logout (Frontend):
+  - `useLogout` now emits `user:logout` and calls `socket.disconnect()`.

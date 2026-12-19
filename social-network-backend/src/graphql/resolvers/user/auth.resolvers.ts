@@ -1,6 +1,7 @@
 // resolvers/auth.resolvers.ts
 // resolverهای مربوط به احراز هویت
 import { mapUser } from '../helpers/mapUser';
+import { getIO } from '../../../socket';
 import { AuthService } from '../../../modules/auth/auth.service';
 import { successResponse, withTryCatch } from '../helpers/response';
 
@@ -43,7 +44,16 @@ export const authResolvers = {
 
     logout: withTryCatch(
         async (_: any, __: any, context: any) => {
+            // قبل از پاک شدن کوکی بخوان
+            const userId: string | undefined = context.user?.userId;
+
             await authService.logout(context.res);
+
+            // بستن همه سوکت‌های کاربر (همه تب‌ها و دستگاه‌ها)
+            if (userId) {
+                getIO().in(`user:${userId}`).disconnectSockets(true);
+            }
+
             return successResponse('خروج با موفقیت انجام شد.');
         },
         'خطا در خروج از حساب'
