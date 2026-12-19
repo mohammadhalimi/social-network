@@ -83,6 +83,22 @@ export const useChatRoom = () => {
     }, [socket, otherParticipant]);
 
     useEffect(() => {
+        if (!socket || !otherParticipant) return;
+        socket.emit('user:getOnlineStatus', otherParticipant.user.id);
+
+        const handleStatus = (data: { userId: string; isOnline: boolean }) => {
+            if (data.userId === otherParticipant.user.id) {
+                setIsOnline(data.isOnline);
+            }
+        };
+        socket.on('user:onlineStatus', handleStatus);
+
+        return () => {
+            socket.off('user:onlineStatus', handleStatus);
+        };
+    }, [socket, otherParticipant]);
+    
+    useEffect(() => {
         if (!socket || !conversationId) return;
         socket.emit('chat:join', conversationId);
 

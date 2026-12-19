@@ -53,7 +53,8 @@ export function initializeSocket(httpServer: HTTPServer) {
         userSocketMap.get(currentUserId)!.add(socket.id);
 
         console.log(`🔌 کاربر ${currentUserId} به سوکت متصل شد (socket: ${socket.id})`);
-
+        // ✅ اعلام آنلاین شدن به همه
+        socket.broadcast.emit('user:online', { userId: currentUserId });
         // ✅ join فقط برای اعضای همان چت
         socket.on('chat:join', async (conversationId: string) => {
             try {
@@ -85,9 +86,15 @@ export function initializeSocket(httpServer: HTTPServer) {
                 sockets.delete(socket.id);
                 if (sockets.size === 0) {
                     userSocketMap.delete(currentUserId);
+                    // ✅ فقط وقتی که آخرین socket کاربر قطع شد، اعلام آفلاین کن
+                    socket.broadcast.emit('user:offline', { userId: currentUserId });
                 }
             }
             console.log(`🔌 کاربر ${currentUserId} از سوکت قطع شد (socket: ${socket.id})`);
+        });
+        socket.on('user:getOnlineStatus', (targetUserId: string) => {
+            const isOnline = userSocketMap.has(targetUserId);
+            socket.emit('user:onlineStatus', { userId: targetUserId, isOnline });
         });
 
     });

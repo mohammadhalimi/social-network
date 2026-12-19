@@ -470,7 +470,6 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-19 — Completed Unblock UI & Fixed Real-time Bug (Frontend):
-  - Added `handleUnblock` in `useChatRoom`.
-  - Wired `onUnblock` to `ChatBlockedBanner`.
-  - Fixed `__ref` runtime error in `handleNewMessage` using `cache.updateQuery` + `__typename`.
+2026-12-19 — Completed Online Status (Frontend):
+  - Added `user:getOnlineStatus` in `useChatRoom`.
+  - Listening to `user:onlineStatus` for initial online state.

@@ -554,8 +554,6 @@ Future Features
 □ Direct Messages
 □ Groups
 ## Last Updated
-2026-12-19 — Completed Block/Unblock & Security Fixes (Backend):
-  - Added `unblockUser` mutation.
-  - Updated `chat:join` to verify membership before joining (security fix).
-  - Removed redundant `chat:editMessage`/`chat:deleteMessage` socket listeners (handled by mutations).
-  - Added env checks (`JWT_SECRET`, `CLIENT_URL`).
+2026-12-19 — Completed Online Status (Backend):
+  - Added `user:online` and `user:offline` socket broadcasts.
+  - Added `user:getOnlineStatus` / `user:onlineStatus` for initial status.
