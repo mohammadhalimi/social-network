@@ -470,9 +470,7 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-19 — Global Chat Listener & Online Status Fix (Frontend):
-  - Created `useGlobalChatListener` hook (global `chat:newMessage`).
-  - Added `GlobalListeners` component in `Providers`.
-  - Removed `chat:newMessage` listener from `useChatRoom` (now handled globally).
-  - Split `chat:join`/`chat:leave` into a separate `useEffect` (only depends on `conversationId`).
-  - `useLogout` emits `user:logout` and disconnects socket.
+2026-12-24 — Added Typing Indicator (Frontend):
+  - Added `typingUsers` state in `useChatRoom`.
+  - `MessageInput` emits `chat:typing` with 2s debounce.
+  - `ChatHeader` displays typing status (names in groups, generic in PV).

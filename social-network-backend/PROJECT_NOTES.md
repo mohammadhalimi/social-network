@@ -555,8 +555,6 @@ Future Features
 □ Groups
 
 ## Last Updated
-2026-12-19 — Global Chat Listener & Online Status Fix (Backend):
-  - `sendMessage` emits `chat:newMessage` to `user:${userId}` rooms (all tabs/devices).
-  - `blockUser`/`unblockUser` emit `user:blockedBy`/`user:unblockedBy` to target user.
-  - `logout` disconnects all user sockets via `getIO().in('user:...').disconnectSockets(true)`.
-  - `socket.join('user:${userId}')` added for direct user rooms.
+## Last Updated
+2026-12-24 — Added Typing Indicator (Backend):
+  - Added `chat:typing` socket listener (emits to `conversation:${conversationId}`).

@@ -79,7 +79,7 @@ export function initializeSocket(httpServer: HTTPServer) {
             socket.leave(`conversation:${conversationId}`);
         });
 
-        socket.on('disconnect', ()=> {
+        socket.on('disconnect', () => {
             // فقط socket.id فعلی را حذف کن، نه کل کاربر
             const sockets = userSocketMap.get(currentUserId);
             if (sockets) {
@@ -95,6 +95,16 @@ export function initializeSocket(httpServer: HTTPServer) {
         socket.on('user:getOnlineStatus', (targetUserId: string) => {
             const isOnline = userSocketMap.has(targetUserId);
             socket.emit('user:onlineStatus', { userId: targetUserId, isOnline });
+        });
+        
+        socket.on('chat:typing', (payload: { conversationId: string; isTyping: boolean }) => {
+            if (typeof payload?.conversationId !== 'string') return;
+            // به همه اعضای اون اتاق (به جز خود کاربر) بفرست
+            socket.to(`conversation:${payload.conversationId}`).emit('chat:typing', {
+                conversationId: payload.conversationId,
+                userId: currentUserId,
+                isTyping: payload.isTyping,
+            });
         });
 
     });

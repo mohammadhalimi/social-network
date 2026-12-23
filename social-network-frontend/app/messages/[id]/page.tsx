@@ -39,6 +39,7 @@ export default function ChatRoomPage() {
         handleConfirmDelete,
         router,
         handleUnblock,
+        typingUsers,
     } = useChatRoom();
 
     if (loading) {
@@ -72,6 +73,7 @@ export default function ChatRoomPage() {
                     setShowHeaderMenu(false);
                     setIsBlockConfirmOpen(true);
                 }}
+                typingUsers={typingUsers}
             />
 
             <div className="flex-1 overflow-y-auto p-4">

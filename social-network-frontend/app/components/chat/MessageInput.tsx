@@ -6,6 +6,7 @@ import { useState, useRef } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { uploadChatMedia } from '@/app/lib/upload';
 import { SEND_MESSAGE } from '@/app/graphql/chat.queries';
+import { useSocket } from '@/app/providers/SocketProvider';
 import { useVoiceRecorder } from '@/app/hooks/useVoiceRecorder';
 import { Send, Paperclip, Loader2, Mic, Trash2 } from 'lucide-react';
 
@@ -19,7 +20,9 @@ export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) =
     const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [sendMessage, { loading }] = useMutation(SEND_MESSAGE);
-
+    const { socket } = useSocket();
+    const typingTimerRef = useRef<NodeJS.Timeout | null>(null); // ✅ تایمر
+    const isTypingRef = useRef(false); // ✅ وضعیت تایپ
     const {
         isRecording,
         recordingTime,
@@ -29,6 +32,25 @@ export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) =
         cancelRecording,
     } = useVoiceRecorder();
 
+    const handleTyping = () => {
+        if (!socket) return;
+
+        // اگه تایپ شروع شده، به سرور بگو
+        if (!isTypingRef.current) {
+            isTypingRef.current = true;
+            socket.emit('chat:typing', { conversationId, isTyping: true });
+        }
+
+        // ریست تایمر
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+
+        // بعد از ۲ ثانیه سکوت، بگو تایپ تموم شد
+        typingTimerRef.current = setTimeout(() => {
+            isTypingRef.current = false;
+            socket.emit('chat:typing', { conversationId, isTyping: false });
+        }, 2000);
+    };
+
     const handleSend = async () => {
         if (!text.trim()) return;
         try {
@@ -36,6 +58,9 @@ export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) =
                 variables: { conversationId, content: text, type: 'TEXT' },
             });
             setText('');
+            if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+            isTypingRef.current = false;
+            socket?.emit('chat:typing', { conversationId, isTyping: false });
         } catch (err: any) {
             // ✅ چک کردن خطای بلاک
             if (err.message?.includes('امکان ارسال پیام')) {
@@ -209,7 +234,10 @@ export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) =
 
                     <textarea
                         value={text}
-                        onChange={(e) => setText(e.target.value)}
+                        onChange={(e) => {
+                            setText(e.target.value);
+                            handleTyping(); // ✅ اضافه شد
+                        }}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' && !e.shiftKey) {
                                 e.preventDefault();

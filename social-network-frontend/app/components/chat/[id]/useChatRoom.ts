@@ -33,6 +33,7 @@ export const useChatRoom = () => {
     const [isBlocked, setIsBlocked] = useState(false);
     const [isBlockedByMe, setIsBlockedByMe] = useState(false);
     const [isBlockConfirmOpen, setIsBlockConfirmOpen] = useState(false);
+    const [typingUsers, setTypingUsers] = useState<{ id: string; fullName: string }[]>([]);
 
     // ✅ Queryها
     const { data, loading, error, client } = useQuery(GET_MESSAGES, {
@@ -146,6 +147,26 @@ export const useChatRoom = () => {
             }
         };
 
+        const handleTyping = (data: { conversationId: string; userId: string; isTyping: boolean }) => {
+            if (data.conversationId !== conversationId) return;
+            if (data.userId === currentUser?.id) return;
+
+            // ✅ پیدا کردن اسم کاربر از participants
+            const participant = conversation?.participants.find((p: any) => p.user.id === data.userId);
+            const fullName = participant?.user.fullName || 'کاربر';
+
+            setTypingUsers((prev) => {
+                if (data.isTyping) {
+                    return prev.some((u) => u.id === data.userId)
+                        ? prev
+                        : [...prev, { id: data.userId, fullName }];
+                } else {
+                    return prev.filter((u) => u.id !== data.userId);
+                }
+            });
+        };
+
+        socket.on('chat:typing', handleTyping);
         socket.on('chat:messageEdited', handleMessageEdited);
         socket.on('chat:messageDeleted', handleMessageDeleted);
         socket.on('user:blockedBy', handleBlockedBy);      // ✅
@@ -156,6 +177,7 @@ export const useChatRoom = () => {
             socket.off('chat:messageDeleted', handleMessageDeleted);
             socket.off('user:blockedBy', handleBlockedBy);      // ✅
             socket.off('user:unblockedBy', handleUnblockedBy);
+            socket.off('chat:typing', handleTyping);
         };
     }, [socket, conversationId, client, otherParticipant]);
 
@@ -232,6 +254,7 @@ export const useChatRoom = () => {
         setEditingMessage,
         deletingMessage,
         setDeletingMessage,
+        typingUsers,
         // handlers
         handleBlock,
         handleSaveEdit,

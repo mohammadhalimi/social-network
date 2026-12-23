@@ -13,6 +13,7 @@ interface ChatHeaderProps {
     onBack: () => void;
     onGroupInfoClick: () => void;
     onBlockClick: () => void;
+    typingUsers?: { id: string; fullName: string }[];
 }
 
 export const ChatHeader = ({
@@ -25,6 +26,7 @@ export const ChatHeader = ({
     onBack,
     onGroupInfoClick,
     onBlockClick,
+    typingUsers
 }: ChatHeaderProps) => (
     <div className="flex items-center gap-3 p-4 bg-card border-b border-border sticky top-0 z-10">
         <button onClick={onBack} className="p-2 rounded-full hover:bg-border lg:hidden">
@@ -35,8 +37,16 @@ export const ChatHeader = ({
             onClick={() => isGroup && onGroupInfoClick()}
         >
             <h2 className="font-bold text-primary">{displayName}</h2>
-            <p className={`text-xs ${isOnline ? 'text-green-500' : 'text-secondary'}`}>
-                {isOnline ? 'آنلاین' : 'آخرین بازدید اخیراً'}
+            <p className={`text-xs ${typingUsers?.length ? 'text-primary' : isOnline ? 'text-green-500' : 'text-secondary'}`}>
+                {typingUsers?.length
+                    ? (isGroup
+                        ? `${typingUsers.map(u => u.fullName).join('، ')} در حال تایپ...`
+                        : 'در حال تایپ...'
+                    )
+                    : isOnline
+                        ? 'آنلاین'
+                        : 'آخرین بازدید اخیراً'
+                }
             </p>
         </div>
         {isPrivate && (
