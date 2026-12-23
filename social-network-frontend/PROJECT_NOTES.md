@@ -470,7 +470,6 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-24 — Added Typing Indicator (Frontend):
-  - Added `typingUsers` state in `useChatRoom`.
-  - `MessageInput` emits `chat:typing` with 2s debounce.
-  - `ChatHeader` displays typing status (names in groups, generic in PV).
+2026-12-24 — Fixed duplicate notifications in dropdown:
+  - Deduplicated notifications by `id` in `NotificationDropdown` using `Map`.
+  - (Optionally) added `isDuplicate` check in `useNotifications`.

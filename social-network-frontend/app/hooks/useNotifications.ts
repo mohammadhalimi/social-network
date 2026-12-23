@@ -29,15 +29,17 @@ export const useNotifications = () => {
         if (!socket) return;
 
         const handleNewNotification = (payload: any) => {
-            /// console.log('🔔 نوتیف جدید:', payload);
 
             // ✅ آپدیت Apollo Cache
             const existing = client.readQuery<{ getNotifications: INotificationsResult }>({
                 query: GET_NOTIFICATIONS,
                 variables: { limit: NOTIFICATIONS_LIMIT, offset: 0 },
             });
-
             if (existing) {
+                const isDuplicate = existing.getNotifications.notifications.some(
+                    (n) => n.id === payload.id
+                );
+                if (isDuplicate) return;
                 const newNotification: INotification = {
                     id: payload.id,
                     type: payload.type,
