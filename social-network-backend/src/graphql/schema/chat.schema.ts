@@ -38,6 +38,7 @@ export const chatTypeDefs = `
     isEdited: Boolean!
     editedAt: String
     sender: UserBasic!
+     replyTo: Message
   }
 
   type ConversationParticipant {
@@ -91,7 +92,7 @@ export const chatTypeDefs = `
   extend type Mutation {
     # ✅ چت خصوصی
     startPrivateChat(userId: ID!): ConversationResponse!
-    sendMessage(conversationId: ID!, content: String, mediaUrl: String, type: MessageType!): MessageResponse!
+    sendMessage(conversationId: ID!, content: String, mediaUrl: String, type: MessageType!, replyToId: ID): MessageResponse!
     editMessage(messageId: ID!, content: String!): MessageResponse!
     deleteMessage(messageId: ID!): MessageResponse!
     

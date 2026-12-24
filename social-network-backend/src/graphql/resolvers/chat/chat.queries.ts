@@ -68,7 +68,10 @@ export const chatQueries = {
 
         const messages = await prisma.message.findMany({
             where: { conversationId },
-            include: { sender: true },
+            include: {
+                sender: true,
+                replyTo: { include: { sender: true } },
+            },
             orderBy: { createdAt: 'desc' },
             take: limit,
             skip: offset,

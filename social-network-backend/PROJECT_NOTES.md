@@ -555,6 +555,7 @@ Future Features
 □ Groups
 
 ## Last Updated
-## Last Updated
-2026-12-24 — Added Typing Indicator (Backend):
-  - Added `chat:typing` socket listener (emits to `conversation:${conversationId}`).
+2026-12-25 — Added Message Reply (Backend):
+  - Added `replyToId` to `Message` model (migration).
+  - Updated `sendMessage` to accept `replyToId` and include `replyTo`.
+  - Updated `getMessages` to include `replyTo` (with sender).

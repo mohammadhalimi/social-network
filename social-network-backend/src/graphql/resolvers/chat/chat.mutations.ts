@@ -34,15 +34,22 @@ export const chatMutations = {
         };
     },
 
-    sendMessage: async (_: any, { conversationId, content, mediaUrl, type }: any, context: any) => {
+    sendMessage: async (_: any, { conversationId, content, mediaUrl, type, replyToId }: any, context: any) => {
         const userId = requireAuth(context);
-        const message = await chatService.sendMessage(conversationId, userId, content, mediaUrl, type);
+        const message = await chatService.sendMessage(
+            conversationId, userId, content, mediaUrl, type, replyToId
+        );
 
         const formattedMessage = {
             ...message,
             createdAt: new Date(message.createdAt).toISOString(),
             editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
             sender: mapUser(message.sender),
+            replyTo: message.replyTo ? {
+                ...message.replyTo,
+                createdAt: new Date(message.replyTo.createdAt).toISOString(),
+                sender: mapUser(message.replyTo.sender),
+            } : null,
         };
 
         // ✅ ارسال پیام به room شخصی همه اعضا (همه تب‌ها و دستگاه‌ها)

@@ -61,7 +61,14 @@ export class ChatService {
     }
 
     // ✅ ارسال پیام
-    async sendMessage(conversationId: string, senderId: string, content?: string, mediaUrl?: string, type: 'TEXT' | 'IMAGE' | 'VIDEO' | 'VOICE' | 'AUDIO' | 'FILE' = 'TEXT') {
+    async sendMessage(
+        conversationId: string,
+        senderId: string,
+        content?: string,
+        mediaUrl?: string,
+        type: 'TEXT' | 'IMAGE' | 'VIDEO' | 'VOICE' | 'AUDIO' | 'FILE' = 'TEXT',
+        replyToId?: string
+    ) {
         const participant = await prisma.conversationParticipant.findUnique({
             where: { conversationId_userId: { conversationId, userId: senderId } }
         });
@@ -89,8 +96,8 @@ export class ChatService {
         }
 
         const message = await prisma.message.create({
-            data: { conversationId, senderId, content, mediaUrl, type },
-            include: { sender: true }
+            data: { conversationId, senderId, content, mediaUrl, type,  replyToId: replyToId || null, },
+            include: { sender: true ,replyTo: { include: { sender: true } }, }
         });
 
         await prisma.conversation.update({

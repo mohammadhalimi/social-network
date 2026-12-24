@@ -5,17 +5,19 @@ import toast from 'react-hot-toast';
 import { useState, useRef } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { uploadChatMedia } from '@/app/lib/upload';
-import { SEND_MESSAGE } from '@/app/graphql/chat.queries';
+import { IMessage, SEND_MESSAGE } from '@/app/graphql/chat.queries';
 import { useSocket } from '@/app/providers/SocketProvider';
 import { useVoiceRecorder } from '@/app/hooks/useVoiceRecorder';
-import { Send, Paperclip, Loader2, Mic, Trash2 } from 'lucide-react';
+import { Send, Paperclip, Loader2, Mic, Trash2, X } from 'lucide-react';
 
 interface MessageInputProps {
     conversationId: string;
     onBlocked?: () => void; // ✅ کال‌بک برای وقتی کاربر بلاک شده
+    replyingTo?: IMessage | null; // ✅
+    onCancelReply?: () => void;
 }
 
-export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) => {
+export const MessageInput = ({ conversationId, onBlocked, replyingTo, onCancelReply }: MessageInputProps) => {
     const [text, setText] = useState('');
     const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -55,9 +57,15 @@ export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) =
         if (!text.trim()) return;
         try {
             await sendMessage({
-                variables: { conversationId, content: text, type: 'TEXT' },
+                variables: {
+                    conversationId,
+                    content: text,
+                    type: 'TEXT',
+                    replyToId: replyingTo?.id || null, // ✅
+                },
             });
             setText('');
+            onCancelReply?.();
             if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
             isTypingRef.current = false;
             socket?.emit('chat:typing', { conversationId, isTyping: false });
@@ -125,6 +133,7 @@ export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) =
                     conversationId,
                     mediaUrl: uploadResult.url,
                     type: 'VOICE',
+
                 },
             });
             toast.success('پیام صوتی ارسال شد');
@@ -133,6 +142,7 @@ export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) =
         } finally {
             setIsUploading(false);
             cancelRecording(); // پاک کردن State
+            onCancelReply?.();
         }
     };
 
@@ -151,6 +161,21 @@ export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) =
             max-w-3xl
             mx-auto
             ">
+            {replyingTo && (
+                <div className="flex items-center justify-between bg-primary/10 border-r-2 border-primary p-2 rounded-lg mb-2">
+                    <div className="flex-1 min-w-0">
+                        <span className="text-xs font-semibold text-primary block">
+                            ریپلای به {replyingTo.sender.fullName}
+                        </span>
+                        <span className="text-xs text-secondary line-clamp-1">
+                            {replyingTo.content || '📎 فایل'}
+                        </span>
+                    </div>
+                    <button onClick={onCancelReply} className="p-1 text-secondary hover:text-primary">
+                        <X size={16} />
+                    </button>
+                </div>
+            )}
             {/* ✅ حالت ضبط صدا */}
             {isRecording ? (
                 <div
@@ -261,7 +286,6 @@ export const MessageInput = ({ conversationId, onBlocked }: MessageInputProps) =
                     />
                 </>
             )}
-
             {/* ✅ دکمه‌های ارسال و ضبط */}
             {text.trim() ? (
                 <button

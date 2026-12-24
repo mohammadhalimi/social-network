@@ -294,6 +294,9 @@ model Message {
   sender         User           @relation(fields: [senderId], references: [id], onDelete: Cascade)
   
   lastMessageOf  Conversation?  @relation("LastMessage")
+  replyToId   String?
+  replyTo     Message?  @relation("Replies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies     Message[] @relation("Replies")
 }
 
 model GroupInfo {

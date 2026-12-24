@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { format } from 'date-fns';
 import { AudioPlayer } from './AudioPlayer';
 import { IMessage } from '@/app/graphql/chat.queries';
-import { MoreVertical, Edit2, Trash2, Paperclip } from 'lucide-react';
+import { MoreVertical, Edit2, Trash2, Paperclip, Reply } from 'lucide-react';
 import { getAvatarUrl } from '@/app/lib/utils/avatar';
 
 interface MessageBubbleProps {
@@ -16,9 +16,11 @@ interface MessageBubbleProps {
     senderAvatar?: string | null;
     onEdit?: (message: IMessage) => void;
     onDelete?: (message: IMessage) => void;
+    onReply?: (message: IMessage) => void;
+    onJumpToReply?: (messageId: string) => void;
 }
 
-export const MessageBubble = ({ message, isMine, senderName, senderAvatar, onEdit, onDelete }: MessageBubbleProps) => {
+export const MessageBubble = ({ message, isMine, senderName, senderAvatar, onEdit, onDelete, onReply, onJumpToReply }: MessageBubbleProps) => {
     const [showMenu, setShowMenu] = useState(false);
 
     if (message.isDeleted) {
@@ -41,7 +43,7 @@ export const MessageBubble = ({ message, isMine, senderName, senderAvatar, onEdi
     }
 
     return (
-        <div className={`flex ${isMine ? 'justify-end' : 'justify-start'} group gap-2`}>
+        <div id={`message-${message.id}`} className={`flex ${isMine ? 'justify-end' : 'justify-start'} group gap-2 transition-colors duration-300`}>
             {/* ✅ آواتار فرستنده (فقط برای پیام‌های دیگران) */}
             {!isMine && (
                 <div
@@ -74,61 +76,82 @@ export const MessageBubble = ({ message, isMine, senderName, senderAvatar, onEdi
                 </div>
             )}
 
-            {/* منوی عملیات (فقط برای پیام‌های خودم) */}
-            {isMine && (
-                <div
+            {/* ✅ منوی عملیات (برای همه پیام‌ها، ولی گزینه‌ها بر اساس isMine) */}
+            <div
+                className="
+                relative
+                flex
+                items-center
+                mr-1
+                ">
+                <button
+                    onClick={() => setShowMenu(!showMenu)}
                     className="
-                    relative
-                    flex
-                    items-center
-                    mr-1
+                    p-1
+                    text-secondary
+                    hover:text-primary
+                    transition-opacity
+                    lg:opacity-0
+                    lg:group-hover:opacity-100
                     ">
-                    <button
-                        onClick={() => setShowMenu(!showMenu)}
+                    <MoreVertical size={16} />
+                </button>
+                {showMenu && (
+                    <div
                         className="
-                        p-1
-                        text-secondary
-                        hover:text-primary
-                        transition-opacity
-                        lg:opacity-0
-                        lg:group-hover:opacity-100
+                        absolute
+                        top-full
+                        right-0
+                        mb-1
+                        bg-card
+                        border
+                        border-border
+                        shadow-lg
+                        rounded-lg
+                        py-1
+                        z-50
+                        min-w-30
                         ">
-                        <MoreVertical size={16} />
-                    </button>
-                    {showMenu && (
-                        <div
+                        {/* ویرایش: فقط برای پیام‌های متنی خودم */}
+                        {isMine && message.type === 'TEXT' && (
+                            <button
+                                onClick={() => { onEdit?.(message); setShowMenu(false); }}
+                                className="
+                                flex
+                                items-center
+                                gap-2
+                                px-4
+                                py-2
+                                text-sm
+                                text-primary
+                                hover:bg-border/50
+                                w-full
+                                text-right
+                                ">
+                                <Edit2 size={14} /> ویرایش
+                            </button>
+                        )}
+
+                        {/* ریپلای: برای همه پیام‌ها (چه خودم چه طرف مقابل) */}
+                        <button
+                            onClick={() => { onReply?.(message); setShowMenu(false); }}
                             className="
-                            absolute
-                            top-full
-                            right-0
-                            mb-1
-                            bg-card
-                            border
-                            border-border
-                            shadow-lg
-                            rounded-lg
-                            py-1
-                            z-50
-                            min-w-30
+                            flex
+                            items-center
+                            gap-2
+                            px-4
+                            py-2
+                            text-sm
+                            text-primary
+                            hover:bg-border/50
+                            w-full
+                            text-right
                             ">
-                            {message.type === 'TEXT' && (
-                                <button
-                                    onClick={() => { onEdit?.(message); setShowMenu(false); }}
-                                    className="
-                                    flex
-                                    items-center
-                                    gap-2
-                                    px-4
-                                    py-2
-                                    text-sm
-                                    text-primary
-                                    hover:bg-border/50
-                                    w-full
-                                    text-right
-                                    ">
-                                    <Edit2 size={14} /> ویرایش
-                                </button>
-                            )}
+                            <Reply size={14} /> ریپلای
+                        </button>
+
+                        {/* حذف: فقط برای پیام‌های خودم */}
+                        {isMine && (
                             <button
                                 onClick={() => { onDelete?.(message); setShowMenu(false); }}
                                 className="
@@ -145,10 +168,10 @@ export const MessageBubble = ({ message, isMine, senderName, senderAvatar, onEdi
                                 ">
                                 <Trash2 size={14} /> حذف
                             </button>
-                        </div>
-                    )}
-                </div>
-            )}
+                        )}
+                    </div>
+                )}
+            </div>
 
             <div
                 className={`
@@ -169,6 +192,32 @@ export const MessageBubble = ({ message, isMine, senderName, senderAvatar, onEdi
                     <span className="text-xs font-semibold text-primary/80 mb-1 block">
                         {senderName}
                     </span>
+                )}
+
+                {/* ✅ نمایش پیام ریپلای‌شده */}
+                {message.replyTo && (
+                    <div
+                    onClick={() => onJumpToReply?.(message.replyTo!.id)}
+                        className={`
+                        mb-2
+                        p-2
+                        rounded-lg
+                        border-r-2
+                        text-xs
+                        cursor-pointer
+                        ${isMine
+                                ? 'bg-black/20 border-white/40 text-white/80'
+                                : 'bg-primary/10 border-primary text-primary/80'
+                            }
+                    `}
+                    >
+                        <span className="font-semibold block mb-0.5">
+                            {message.replyTo.sender.fullName}
+                        </span>
+                        <span className="line-clamp-2">
+                            {message.replyTo.content || '📎 فایل'}
+                        </span>
+                    </div>
                 )}
 
                 {/* محتوا */}

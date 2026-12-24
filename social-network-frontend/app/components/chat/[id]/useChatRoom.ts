@@ -34,7 +34,7 @@ export const useChatRoom = () => {
     const [isBlockedByMe, setIsBlockedByMe] = useState(false);
     const [isBlockConfirmOpen, setIsBlockConfirmOpen] = useState(false);
     const [typingUsers, setTypingUsers] = useState<{ id: string; fullName: string }[]>([]);
-
+    const [replyingTo, setReplyingTo] = useState<IMessage | null>(null);
     // ✅ Queryها
     const { data, loading, error, client } = useQuery(GET_MESSAGES, {
         variables: { conversationId, limit: 50, offset: 0 },
@@ -261,5 +261,7 @@ export const useChatRoom = () => {
         handleConfirmDelete,
         router,
         handleUnblock,
+        replyingTo,
+        setReplyingTo
     };
 };

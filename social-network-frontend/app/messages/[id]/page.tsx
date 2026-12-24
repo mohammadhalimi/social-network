@@ -40,6 +40,8 @@ export default function ChatRoomPage() {
         router,
         handleUnblock,
         typingUsers,
+        replyingTo,        // ✅
+        setReplyingTo,
     } = useChatRoom();
 
     if (loading) {
@@ -57,6 +59,18 @@ export default function ChatRoomPage() {
     const displayName = conversation?.type === 'GROUP'
         ? conversation?.groupInfo?.name || 'گروه'
         : otherParticipant?.user.fullName || 'کاربر';
+
+    const handleJumpToReply = (messageId: string) => {
+        const element = document.getElementById(`message-${messageId}`);
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // ✅ هایلایت موقت
+            element.classList.add('bg-primary/20');
+            setTimeout(() => {
+                element.classList.remove('bg-primary/20');
+            }, 1500);
+        }
+    };
 
     return (
         <div className="flex flex-col h-full bg-background">
@@ -82,14 +96,21 @@ export default function ChatRoomPage() {
                     currentUserId={currentUser?.id}
                     onEdit={setEditingMessage}
                     onDelete={setDeletingMessage}
+                    onReply={setReplyingTo}
+                    onJumpToReply={handleJumpToReply}
                 />
             </div>
 
             {isBlocked || isBlockedByMe ? (
-                <ChatBlockedBanner isBlockedByMe={isBlockedByMe} onUnblock={handleUnblock}/>
+                <ChatBlockedBanner isBlockedByMe={isBlockedByMe} onUnblock={handleUnblock} />
             ) : (
                 <div className="p-4 bg-card border-t border-border">
-                    <MessageInput conversationId={conversationId} onBlocked={() => setIsBlocked(true)} />
+                    <MessageInput
+                        conversationId={conversationId}
+                        onBlocked={() => setIsBlocked(true)}
+                        replyingTo={replyingTo} // ✅ باید باشه
+                        onCancelReply={() => setReplyingTo(null)}
+                    />
                 </div>
             )}
 

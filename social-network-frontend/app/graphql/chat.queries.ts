@@ -11,48 +11,49 @@ export type ParticipantRole = 'OWNER' | 'ADMIN' | 'MEMBER';
 export type MessageType = 'TEXT' | 'IMAGE' | 'VIDEO' | 'VOICE' | 'AUDIO' | 'FILE';
 
 export interface IChatUser {
-    id: string;
-    username: string;
-    fullName: string;
-    avatar: string | null;
+  id: string;
+  username: string;
+  fullName: string;
+  avatar: string | null;
 }
 
 export interface IMessage {
-    id: string;
-    content: string | null;
-    mediaUrl: string | null;
-    type: MessageType;
-    createdAt: string;
-    isDeleted: boolean;
-    isEdited: boolean;
-    editedAt: string | null;
-    sender: IChatUser;
+  id: string;
+  content: string | null;
+  mediaUrl: string | null;
+  type: MessageType;
+  createdAt: string;
+  isDeleted: boolean;
+  isEdited: boolean;
+  editedAt: string | null;
+  sender: IChatUser;
+  replyTo?: IMessage | null;
 }
 
 export interface IConversationParticipant {
-    id: string;
-    user: IChatUser;
-    role: ParticipantRole;
-    canAddMembers: boolean;
+  id: string;
+  user: IChatUser;
+  role: ParticipantRole;
+  canAddMembers: boolean;
 }
 
 export interface IGroupInfo {
-    id: string;
-    name: string;
-    avatar: string | null;
-    description: string | null;
+  id: string;
+  name: string;
+  avatar: string | null;
+  description: string | null;
 }
 
 export interface IConversation {
-    id: string;
-    type: ConversationType;
-    lastMessage: IMessage | null;
-    participants: IConversationParticipant[];
-    groupInfo: IGroupInfo | null;
-    createdAt: string;
-    updatedAt: string;
-    unreadCount: number;
-    blockedByMe : boolean;
+  id: string;
+  type: ConversationType;
+  lastMessage: IMessage | null;
+  participants: IConversationParticipant[];
+  groupInfo: IGroupInfo | null;
+  createdAt: string;
+  updatedAt: string;
+  unreadCount: number;
+  blockedByMe: boolean;
 }
 
 // =============================================
@@ -60,12 +61,12 @@ export interface IConversation {
 // =============================================
 
 export interface GetConversationsResponse {
-    getConversations: IConversation[];
+  getConversations: IConversation[];
 }
 
 export interface GetConversationsVariables {
-    limit?: number;
-    offset?: number;
+  limit?: number;
+  offset?: number;
 }
 
 export const GET_CONVERSATIONS: TypedDocumentNode<GetConversationsResponse, GetConversationsVariables> = gql`
@@ -111,13 +112,13 @@ export const GET_CONVERSATIONS: TypedDocumentNode<GetConversationsResponse, GetC
 `;
 
 export interface GetMessagesResponse {
-    getMessages: IMessage[];
+  getMessages: IMessage[];
 }
 
 export interface GetMessagesVariables {
-    conversationId: string;
-    limit?: number;
-    offset?: number;
+  conversationId: string;
+  limit?: number;
+  offset?: number;
 }
 
 export const GET_MESSAGES: TypedDocumentNode<GetMessagesResponse, GetMessagesVariables> = gql`
@@ -137,6 +138,18 @@ export const GET_MESSAGES: TypedDocumentNode<GetMessagesResponse, GetMessagesVar
         fullName
         avatar
       }
+      replyTo {
+        id
+        content
+        type
+        mediaUrl
+        sender {
+          id
+          username
+          fullName
+          avatar
+        }
+      }
     }
   }
 `;
@@ -146,15 +159,15 @@ export const GET_MESSAGES: TypedDocumentNode<GetMessagesResponse, GetMessagesVar
 // =============================================
 
 export interface StartPrivateChatResponse {
-    startPrivateChat: {
-        success: boolean;
-        message: string;
-        conversation: IConversation | null;
-    };
+  startPrivateChat: {
+    success: boolean;
+    message: string;
+    conversation: IConversation | null;
+  };
 }
 
 export interface StartPrivateChatVariables {
-    userId: string;
+  userId: string;
 }
 
 export const START_PRIVATE_CHAT: TypedDocumentNode<StartPrivateChatResponse, StartPrivateChatVariables> = gql`
@@ -203,23 +216,36 @@ export const START_PRIVATE_CHAT: TypedDocumentNode<StartPrivateChatResponse, Sta
 `;
 
 export interface SendMessageResponse {
-    sendMessage: {
-        success: boolean;
-        message: string;
-        messageData: IMessage | null;
-    };
+  sendMessage: {
+    success: boolean;
+    message: string;
+    messageData: IMessage | null;
+  };
 }
 
 export interface SendMessageVariables {
-    conversationId: string;
-    content?: string;
-    mediaUrl?: string;
-    type: MessageType;
+  conversationId: string;
+  content?: string;
+  mediaUrl?: string;
+  type: MessageType;
+  replyToId?: string | null;
 }
 
 export const SEND_MESSAGE: TypedDocumentNode<SendMessageResponse, SendMessageVariables> = gql`
-  mutation SendMessage($conversationId: ID!, $content: String, $mediaUrl: String, $type: MessageType!) {
-    sendMessage(conversationId: $conversationId, content: $content, mediaUrl: $mediaUrl, type: $type) {
+  mutation SendMessage(
+    $conversationId: ID!
+    $content: String
+    $mediaUrl: String
+    $type: MessageType!
+    $replyToId: ID   # ✅ اضافه شد
+  ) {
+    sendMessage(
+      conversationId: $conversationId
+      content: $content
+      mediaUrl: $mediaUrl
+      type: $type
+      replyToId: $replyToId   # ✅ اضافه شد
+    ) {
       success
       message
       messageData {
@@ -237,22 +263,34 @@ export const SEND_MESSAGE: TypedDocumentNode<SendMessageResponse, SendMessageVar
           fullName
           avatar
         }
+        replyTo {   # ✅ اضافه شد
+          id
+          content
+          type
+          mediaUrl
+          sender {
+            id
+            username
+            fullName
+            avatar
+          }
+        }
       }
     }
   }
 `;
 
 export interface EditMessageResponse {
-    editMessage: {
-        success: boolean;
-        message: string;
-        messageData: IMessage | null;
-    };
+  editMessage: {
+    success: boolean;
+    message: string;
+    messageData: IMessage | null;
+  };
 }
 
 export interface EditMessageVariables {
-    messageId: string;
-    content: string;
+  messageId: string;
+  content: string;
 }
 
 export const EDIT_MESSAGE: TypedDocumentNode<EditMessageResponse, EditMessageVariables> = gql`
@@ -271,15 +309,15 @@ export const EDIT_MESSAGE: TypedDocumentNode<EditMessageResponse, EditMessageVar
 `;
 
 export interface DeleteMessageResponse {
-    deleteMessage: {
-        success: boolean;
-        message: string;
-        messageData: IMessage | null;
-    };
+  deleteMessage: {
+    success: boolean;
+    message: string;
+    messageData: IMessage | null;
+  };
 }
 
 export interface DeleteMessageVariables {
-    messageId: string;
+  messageId: string;
 }
 
 export const DELETE_MESSAGE: TypedDocumentNode<DeleteMessageResponse, DeleteMessageVariables> = gql`
@@ -300,14 +338,14 @@ export const DELETE_MESSAGE: TypedDocumentNode<DeleteMessageResponse, DeleteMess
 // =============================================
 
 export interface BlockUserResponse {
-    blockUser: {
-        success: boolean;
-        message: string;
-    };
+  blockUser: {
+    success: boolean;
+    message: string;
+  };
 }
 
 export interface BlockUserVariables {
-    userId: string;
+  userId: string;
 }
 
 export const BLOCK_USER: TypedDocumentNode<BlockUserResponse, BlockUserVariables> = gql`
@@ -320,10 +358,10 @@ export const BLOCK_USER: TypedDocumentNode<BlockUserResponse, BlockUserVariables
 `;
 
 export interface UnblockUserResponse {
-    unblockUser: { success: boolean; message: string };
+  unblockUser: { success: boolean; message: string };
 }
 export interface UnblockUserVariables {
-    userId: string;
+  userId: string;
 }
 
 export const UNBLOCK_USER: TypedDocumentNode<UnblockUserResponse, UnblockUserVariables> = gql`
@@ -336,18 +374,18 @@ export const UNBLOCK_USER: TypedDocumentNode<UnblockUserResponse, UnblockUserVar
 `;
 
 export interface CreateGroupResponse {
-    createGroup: {
-        success: boolean;
-        message: string;
-        conversation: IConversation | null;
-    };
+  createGroup: {
+    success: boolean;
+    message: string;
+    conversation: IConversation | null;
+  };
 }
 
 export interface CreateGroupVariables {
-    name: string;
-    description?: string;
-    avatar?: string;
-    memberIds: string[];
+  name: string;
+  description?: string;
+  avatar?: string;
+  memberIds: string[];
 }
 
 export const CREATE_GROUP: TypedDocumentNode<CreateGroupResponse, CreateGroupVariables> = gql`
@@ -396,17 +434,17 @@ export const CREATE_GROUP: TypedDocumentNode<CreateGroupResponse, CreateGroupVar
 `;
 
 export interface UpdateGroupInfoResponse {
-    updateGroupInfo: {
-        success: boolean;
-        message: string;
-    };
+  updateGroupInfo: {
+    success: boolean;
+    message: string;
+  };
 }
 
 export interface UpdateGroupInfoVariables {
-    conversationId: string;
-    name?: string;
-    avatar?: string;
-    description?: string;
+  conversationId: string;
+  name?: string;
+  avatar?: string;
+  description?: string;
 }
 
 export const UPDATE_GROUP_INFO: TypedDocumentNode<UpdateGroupInfoResponse, UpdateGroupInfoVariables> = gql`
@@ -419,15 +457,15 @@ export const UPDATE_GROUP_INFO: TypedDocumentNode<UpdateGroupInfoResponse, Updat
 `;
 
 export interface AddMemberResponse {
-    addMember: {
-        success: boolean;
-        message: string;
-    };
+  addMember: {
+    success: boolean;
+    message: string;
+  };
 }
 
 export interface AddMemberVariables {
-    conversationId: string;
-    userId: string;
+  conversationId: string;
+  userId: string;
 }
 
 export const ADD_MEMBER: TypedDocumentNode<AddMemberResponse, AddMemberVariables> = gql`
@@ -440,11 +478,11 @@ export const ADD_MEMBER: TypedDocumentNode<AddMemberResponse, AddMemberVariables
 `;
 
 export interface PromoteToAdminResponse {
-    promoteToAdmin: { success: boolean; message: string };
+  promoteToAdmin: { success: boolean; message: string };
 }
 export interface PromoteToAdminVariables {
-    conversationId: string;
-    userId: string;
+  conversationId: string;
+  userId: string;
 }
 
 export const PROMOTE_TO_ADMIN: TypedDocumentNode<PromoteToAdminResponse, PromoteToAdminVariables> = gql`
@@ -457,11 +495,11 @@ export const PROMOTE_TO_ADMIN: TypedDocumentNode<PromoteToAdminResponse, Promote
 `;
 
 export interface DemoteToMemberResponse {
-    demoteToMember: { success: boolean; message: string };
+  demoteToMember: { success: boolean; message: string };
 }
 export interface DemoteToMemberVariables {
-    conversationId: string;
-    userId: string;
+  conversationId: string;
+  userId: string;
 }
 
 export const DEMOTE_TO_MEMBER: TypedDocumentNode<DemoteToMemberResponse, DemoteToMemberVariables> = gql`
@@ -474,11 +512,11 @@ export const DEMOTE_TO_MEMBER: TypedDocumentNode<DemoteToMemberResponse, DemoteT
 `;
 
 export interface RemoveMemberResponse {
-    removeMember: { success: boolean; message: string };
+  removeMember: { success: boolean; message: string };
 }
 export interface RemoveMemberVariables {
-    conversationId: string;
-    userId: string;
+  conversationId: string;
+  userId: string;
 }
 
 export const REMOVE_MEMBER: TypedDocumentNode<RemoveMemberResponse, RemoveMemberVariables> = gql`
@@ -491,10 +529,10 @@ export const REMOVE_MEMBER: TypedDocumentNode<RemoveMemberResponse, RemoveMember
 `;
 
 export interface LeaveGroupResponse {
-    leaveGroup: { success: boolean; message: string };
+  leaveGroup: { success: boolean; message: string };
 }
 export interface LeaveGroupVariables {
-    conversationId: string;
+  conversationId: string;
 }
 
 export const LEAVE_GROUP: TypedDocumentNode<LeaveGroupResponse, LeaveGroupVariables> = gql`
