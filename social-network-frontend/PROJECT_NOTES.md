@@ -266,6 +266,7 @@ story/
 - [x] Different message for blocker vs blocked
 - [x] Unblock user from blocked banner
 - [x] Fixed real-time new message cache update
+- [x] Sender avatar displayed next to messages (PV & group)
 
 ## Tests Written
 
@@ -470,6 +471,6 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-24 — Fixed duplicate notifications in dropdown:
-  - Deduplicated notifications by `id` in `NotificationDropdown` using `Map`.
-  - (Optionally) added `isDuplicate` check in `useNotifications`.
+2026-12-25 — Added sender avatar to chat messages:
+  - `MessageBubble` now displays sender avatar next to messages from others.
+  - `MessageList` passes `senderAvatar` from `message.sender.avatar`.

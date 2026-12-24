@@ -33,6 +33,7 @@ export const MessageList = ({ messages, currentUserId, onEdit, onDelete }: Messa
                     senderName={msg.sender.fullName}
                     isMine={msg.sender.id === currentUserId}
                     onEdit={onEdit}
+                    senderAvatar={msg.sender.avatar}
                     onDelete={onDelete}
                 />
             ))}
