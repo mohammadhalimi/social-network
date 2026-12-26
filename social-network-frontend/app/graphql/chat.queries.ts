@@ -543,3 +543,25 @@ export const LEAVE_GROUP: TypedDocumentNode<LeaveGroupResponse, LeaveGroupVariab
     }
   }
 `;
+
+export interface ToggleCanAddMembersResponse {
+    toggleCanAddMembers: { success: boolean; message: string };
+}
+
+export interface ToggleCanAddMembersVariables {
+    conversationId: string;
+    userId: string;
+    canAddMembers: boolean;
+}
+
+export const TOGGLE_CAN_ADD_MEMBERS: TypedDocumentNode<
+    ToggleCanAddMembersResponse,
+    ToggleCanAddMembersVariables
+> = gql`
+  mutation ToggleCanAddMembers($conversationId: ID!, $userId: ID!, $canAddMembers: Boolean!) {
+    toggleCanAddMembers(conversationId: $conversationId, userId: $userId, canAddMembers: $canAddMembers) {
+      success
+      message
+    }
+  }
+`;

@@ -184,4 +184,9 @@ export const chatMutations = {
         await chatService.demoteToMember(conversationId, requesterId, userId);
         return { success: true, message: 'کاربر به عضو عادی تنزل یافت.' };
     },
+    toggleCanAddMembers: async (_: any, { conversationId, userId, canAddMembers }: any, context: any) => {
+        const requesterId = requireAuth(context);
+        await chatService.toggleCanAddMembers(conversationId, requesterId, userId, canAddMembers);
+        return { success: true, message: 'تنظیمات به‌روزرسانی شد.' };
+    },
 };

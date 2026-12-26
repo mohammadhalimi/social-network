@@ -96,8 +96,8 @@ export class ChatService {
         }
 
         const message = await prisma.message.create({
-            data: { conversationId, senderId, content, mediaUrl, type,  replyToId: replyToId || null, },
-            include: { sender: true ,replyTo: { include: { sender: true } }, }
+            data: { conversationId, senderId, content, mediaUrl, type, replyToId: replyToId || null, },
+            include: { sender: true, replyTo: { include: { sender: true } }, }
         });
 
         await prisma.conversation.update({
@@ -206,6 +206,35 @@ export class ChatService {
             data: { conversationId, userId: targetUserId, role: 'MEMBER' }
         });
     }
+    async toggleCanAddMembers(
+        conversationId: string,
+        requesterId: string,
+        targetUserId: string,
+        canAddMembers: boolean
+    ) {
+        const requester = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId: requesterId } }
+        });
+
+        // فقط مالک می‌تونه این تنظیم رو تغییر بده
+        if (requester?.role !== 'OWNER') {
+            throw new Error('فقط مالک گروه می‌تواند این تنظیم را تغییر دهد.');
+        }
+
+        // چک کن که کاربر هدف ادمین باشه
+        const target = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId: targetUserId } }
+        });
+        if (!target || target.role !== 'ADMIN') {
+            throw new Error('این کاربر ادمین نیست.');
+        }
+
+        return prisma.conversationParticipant.update({
+            where: { conversationId_userId: { conversationId, userId: targetUserId } },
+            data: { canAddMembers }
+        });
+    }
+
     async leaveGroup(conversationId: string, userId: string) {
         const participant = await prisma.conversationParticipant.findUnique({
             where: { conversationId_userId: { conversationId, userId } }

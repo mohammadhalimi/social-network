@@ -2,14 +2,15 @@
 'use client';
 
 import { useState } from 'react';
-import { useMutation } from '@apollo/client/react';
-import { Crown, Shield, MoreVertical, UserMinus, ShieldAlert, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
+import { useMutation } from '@apollo/client/react';
 import { getAvatarUrl } from '@/app/lib/utils/avatar';
+import { TOGGLE_CAN_ADD_MEMBERS } from '@/app/graphql/chat.queries';
 import { IConversationParticipant } from '@/app/graphql/chat.queries';
-import { PROMOTE_TO_ADMIN, DEMOTE_TO_MEMBER, REMOVE_MEMBER } from '@/app/graphql/chat.queries';
 import { ConfirmModal } from '@/app/components/profile/posts/ConfirmModal';
+import { PROMOTE_TO_ADMIN, DEMOTE_TO_MEMBER, REMOVE_MEMBER } from '@/app/graphql/chat.queries';
+import { Crown, Shield, MoreVertical, UserMinus, ShieldAlert, ShieldCheck } from 'lucide-react';
 
 interface MemberItemProps {
     participant: IConversationParticipant;
@@ -25,7 +26,9 @@ export const MemberItem = ({ participant, conversationId, currentUserRole, curre
     const [promote] = useMutation(PROMOTE_TO_ADMIN, { refetchQueries: ['GetConversations'] });
     const [demote] = useMutation(DEMOTE_TO_MEMBER, { refetchQueries: ['GetConversations'] });
     const [remove] = useMutation(REMOVE_MEMBER, { refetchQueries: ['GetConversations'] });
-
+    const [toggleCanAdd] = useMutation(TOGGLE_CAN_ADD_MEMBERS, {
+        refetchQueries: ['GetConversations'],
+    });
     const isOwner = participant.role === 'OWNER';
     const isAdmin = participant.role === 'ADMIN';
     const isMe = participant.user.id === currentUserId;
@@ -34,7 +37,7 @@ export const MemberItem = ({ participant, conversationId, currentUserRole, curre
     const canManageRoles = currentUserRole === 'OWNER' && !isOwner && !isMe;
     // ✅ حذف عضو: مالک روی همه (به جز خودش)، ادمین روی اعضای عادی (نه روی مالک/ادمین‌های دیگه)
     const canRemove = !isMe && (
-        currentUserRole === 'OWNER' || 
+        currentUserRole === 'OWNER' ||
         (currentUserRole === 'ADMIN' && participant.role === 'MEMBER')
     );
 
@@ -63,6 +66,21 @@ export const MemberItem = ({ participant, conversationId, currentUserRole, curre
             toast.success('عضو از گروه حذف شد');
         } catch (err: any) {
             toast.error(err.message || 'خطا در حذف عضو');
+        }
+    };
+
+    const handleToggleCanAdd = async () => {
+        try {
+            await toggleCanAdd({
+                variables: {
+                    conversationId,
+                    userId: participant.user.id,
+                    canAddMembers: !participant.canAddMembers,
+                },
+            });
+            toast.success(participant.canAddMembers ? 'اجازه افزودن عضو لغو شد' : 'اجازه افزودن عضو داده شد');
+        } catch (err: any) {
+            toast.error(err.message || 'خطا در تغییر تنظیمات');
         }
     };
 
@@ -112,8 +130,31 @@ export const MemberItem = ({ participant, conversationId, currentUserRole, curre
                 </div>
 
                 {/* نشانگر نقش */}
-                {isOwner && <span title="مالک"><Crown size={16} className="text-yellow-500" /></span>}
-                {isAdmin && <span title="ادمین"><Shield size={16} className="text-blue-500" /></span>}
+                {/* نشانگر نقش */}
+                {isOwner && (
+                    <span title="مالک">
+                        <Crown size={16} className="text-yellow-500" />
+                    </span>
+                )}
+                {isAdmin && (
+                    <>
+                        <span title="ادمین">
+                            <Shield size={16} className="text-blue-500" />
+                        </span>
+                        {/* ✅ Toggle اجازه افزودن عضو (فقط برای مالک) */}
+                        {currentUserRole === 'OWNER' && (
+                            <label className="flex items-center gap-2 cursor-pointer mr-2" title="اجازه افزودن عضو">
+                                <input
+                                    type="checkbox"
+                                    checked={participant.canAddMembers}
+                                    onChange={handleToggleCanAdd}
+                                    className="w-4 h-4 accent-primary"
+                                />
+                                <span className="text-xs text-secondary">اجازه افزودن</span>
+                            </label>
+                        )}
+                    </>
+                )}
 
                 {/* منوی عملیات */}
                 {hasActions && (
@@ -130,15 +171,15 @@ export const MemberItem = ({ participant, conversationId, currentUserRole, curre
                         >
                             <MoreVertical size={18} />
                         </button>
-                        
+
                         {showMenu && (
                             <>
                                 {/* Backdrop برای بستن منو با کلیک بیرون */}
-                                <div 
-                                    className="fixed inset-0 z-40" 
-                                    onClick={() => setShowMenu(false)} 
+                                <div
+                                    className="fixed inset-0 z-40"
+                                    onClick={() => setShowMenu(false)}
                                 />
-                                
+
                                 <div
                                     className="
                                     absolute

@@ -555,7 +555,6 @@ Future Features
 □ Groups
 
 ## Last Updated
-2026-12-25 — Added Message Reply (Backend):
-  - Added `replyToId` to `Message` model (migration).
-  - Updated `sendMessage` to accept `replyToId` and include `replyTo`.
-  - Updated `getMessages` to include `replyTo` (with sender).
+2026-12-27 — Added `canAddMembers` toggle (Backend):
+  - Added `toggleCanAddMembers` to `ChatService`.
+  - Added `toggleCanAddMembers` mutation to `chatMutations`.

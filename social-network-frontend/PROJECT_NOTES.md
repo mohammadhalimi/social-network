@@ -471,7 +471,6 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-27 — Added Group Avatar Upload & Preview:
-  - Added camera button on group avatar in `GroupInfoModal` (for owner/admin).
-  - Uploads via `uploadChatMedia` + `UPDATE_GROUP_INFO` with `refetchQueries`.
-  - Click on group avatar opens `ImagePreviewModal`.
+2026-12-27 — Added `canAddMembers` UI (Frontend):
+  - Added `TOGGLE_CAN_ADD_MEMBERS` mutation.
+  - Added toggle in `MemberItem` for admins (visible only to owner).
