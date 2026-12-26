@@ -29,7 +29,7 @@ export const ImagePreviewModal = (
             flex
             items-center
             justify-center
-            z-[100]
+            z-100
             p-4
             backdrop-blur-sm
         "

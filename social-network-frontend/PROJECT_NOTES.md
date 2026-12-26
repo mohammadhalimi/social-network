@@ -471,9 +471,7 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-25 — Added Message Reply & Jump-to-Reply (Frontend):
-  - Updated `IMessage` and `GET_MESSAGES`/`SEND_MESSAGE` with `replyTo`/`replyToId`.
-  - Added Reply button to `MessageBubble` menu (all message types).
-  - Added quoted reply preview in `MessageBubble`.
-  - Added reply preview above `MessageInput` with cancel button.
-  - Implemented jump-to-reply (click quote → scroll + highlight) in `page.tsx`.
+2026-12-27 — Added Group Avatar Upload & Preview:
+  - Added camera button on group avatar in `GroupInfoModal` (for owner/admin).
+  - Uploads via `uploadChatMedia` + `UPDATE_GROUP_INFO` with `refetchQueries`.
+  - Click on group avatar opens `ImagePreviewModal`.

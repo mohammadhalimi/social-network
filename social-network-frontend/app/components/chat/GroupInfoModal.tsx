@@ -4,13 +4,16 @@
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { MemberItem } from './MemberItem';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { Camera, Loader2 } from 'lucide-react';
 import { AddMemberModal } from './AddMemberModal';
 import { useMutation } from '@apollo/client/react';
 import { useAppSelector } from '@/app/redux/hooks';
 import { getAvatarUrl } from '@/app/lib/utils/avatar';
-import { ConfirmModal } from '@/app/components/profile/posts/ConfirmModal';
 import { X, UserPlus, LogOut } from 'lucide-react';
+import { uploadChatMedia } from '@/app/lib/upload';
+import { ConfirmModal } from '@/app/components/profile/posts/ConfirmModal';
+import { ImagePreviewModal } from '@/app/components/UserName/ImagePreviewModal';
 import { IConversation, UPDATE_GROUP_INFO, LEAVE_GROUP } from '@/app/graphql/chat.queries';
 
 interface GroupInfoModalProps {
@@ -25,10 +28,13 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
-
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+    const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
     const [leaveGroup] = useMutation(LEAVE_GROUP, { refetchQueries: ['GetConversations'] });
-    const [updateGroupInfo, { loading: updating }] = useMutation(UPDATE_GROUP_INFO);
-
+    const [updateGroupInfo, { loading: updating }] = useMutation(UPDATE_GROUP_INFO, {
+        refetchQueries: ['GetConversations'], // ✅ اضافه شد
+    });
     useEffect(() => {
         if (conversation?.groupInfo) {
             setName(conversation.groupInfo.name);
@@ -65,6 +71,34 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
             onClose();
         } catch (err: any) {
             toast.error(err.message || 'خطا در خروج از گروه');
+        }
+    };
+
+    const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setIsUploadingAvatar(true);
+        try {
+            // ۱. آپلود عکس
+            const uploadResult = await uploadChatMedia(file);
+            if (!uploadResult.success || !uploadResult.url) {
+                throw new Error(uploadResult.error);
+            }
+
+            // ۲. آپدیت اطلاعات گروه
+            await updateGroupInfo({
+                variables: {
+                    conversationId: conversation.id,
+                    avatar: uploadResult.url,
+                },
+            });
+            toast.success('عکس گروه تغییر کرد');
+        } catch (err: any) {
+            toast.error(err.message || 'خطا در آپلود عکس');
+        } finally {
+            setIsUploadingAvatar(false);
+            if (fileInputRef.current) fileInputRef.current.value = '';
         }
     };
 
@@ -132,44 +166,71 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
                     space-y-6
                     ">
                     {/* عکس و اسم */}
-                    <div
-                        className="
-                        flex
-                        flex-col
-                        items-center
-                        gap-3
-                        ">
-                        <div
-                            className="
-                            w-24
-                            h-24
-                            rounded-full
-                            bg-gradient-primary
-                            flex
-                            items-center
-                            justify-center
-                            overflow-hidden
+                    <div className="flex flex-col items-center gap-3">
+                        {/* ✅ اضافه کردن relative */}
+                        <div className="relative">
+                            <div
+                                onClick={() => {
+                                    if (conversation.groupInfo?.avatar) {
+                                        setIsAvatarModalOpen(true);
+                                    }
+                                }}
+                                className="
+                                w-24
+                                h-24
+                                rounded-full
+                                bg-gradient-primary
+                                flex
+                                items-center
+                                justify-center
+                                overflow-hidden
                             ">
-                            {conversation.groupInfo?.avatar ? (
-                                <Image
-                                    src={getAvatarUrl(conversation.groupInfo.avatar)!}
-                                    alt={name}
-                                    className="w-full h-full object-cover"
-                                    width={96}
-                                    height={96}
-                                    unoptimized
-                                />
-                            ) : (
-                                <span
-                                    className="
-                                    text-white
-                                    font-bold
-                                    text-3xl
-                                    ">
-                                    {name[0] || 'G'}
-                                </span>
+                                {conversation.groupInfo?.avatar ? (
+                                    <Image
+                                        src={getAvatarUrl(conversation.groupInfo.avatar)!}
+                                        alt={name}
+                                        className="w-full h-full object-cover cursor-pointer"
+                                        width={96}
+                                        height={96}
+                                        unoptimized
+                                    />
+                                ) : (
+                                    <span className="text-white font-bold text-3xl">{name[0] || 'G'}</span>
+                                )}
+                            </div>
+                            {canEdit && (
+                                <>
+                                    <input
+                                        type="file"
+                                        ref={fileInputRef}
+                                        onChange={handleAvatarChange}
+                                        className="hidden"
+                                        accept="image/*"
+                                    />
+                                    <button
+                                        onClick={() => fileInputRef.current?.click()}
+                                        disabled={isUploadingAvatar}
+                                        className="
+                                        absolute
+                                        bottom-0
+                                        left-0
+                                        p-1.5
+                                        bg-primary
+                                        text-white
+                                        rounded-full
+                                        hover:bg-secondary
+                                        transition-colors
+                                        disabled:opacity-50
+                                        "
+                                        title="تغییر عکس گروه"
+                                    >
+                                        {isUploadingAvatar ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
+                                    </button>
+                                </>
                             )}
                         </div>
+
+                        {/* ✅ فرم ویرایش اسم و توضیحات (بیرون از شرط canEdit، همیشه نشون داده بشه) */}
                         {canEdit && (
                             <div className="w-full space-y-2">
                                 <input
@@ -185,8 +246,7 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
                                     p-2
                                     text-primary
                                     font-bold
-                                    outline-none
-                                    "
+                                    outline-none"
                                 />
                                 <textarea
                                     value={description}
@@ -202,8 +262,7 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
                                     text-sm
                                     text-primary
                                     resize-none
-                                    outline-none
-                                    "
+                                    outline-none"
                                     rows={2}
                                 />
                                 <button
@@ -217,8 +276,8 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
                                     rounded-xl
                                     text-sm
                                     hover:bg-secondary
-                                    disabled:opacity-50
-                                    ">
+                                    disabled:opacity-50"
+                                >
                                     {updating ? 'در حال ذخیره...' : 'ذخیره تغییرات'}
                                 </button>
                             </div>
@@ -240,14 +299,14 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
                             justify-between
                             mb-3
                             ">
-                            <h3
+                            <h1
                                 className="
                                 text-sm
                                 font-bold
                                 text-primary
                                 ">
                                 اعضا ({conversation.participants.length})
-                            </h3>
+                            </h1>
                             {canEdit && (
                                 <button
                                     onClick={() => setIsAddMemberOpen(true)}
@@ -327,6 +386,14 @@ export const GroupInfoModal = ({ isOpen, onClose, conversation }: GroupInfoModal
                 onConfirm={handleLeaveGroup}
                 onCancel={() => setIsLeaveConfirmOpen(false)}
             />
+            {conversation.groupInfo?.avatar && (
+                <ImagePreviewModal
+                    isOpen={isAvatarModalOpen}
+                    onClose={() => setIsAvatarModalOpen(false)}
+                    imageUrl={getAvatarUrl(conversation.groupInfo.avatar)!}
+                    altText={name}
+                />
+            )}
         </div>
     );
 };
