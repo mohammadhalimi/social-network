@@ -88,6 +88,7 @@ export default function ChatRoomPage() {
                     setIsBlockConfirmOpen(true);
                 }}
                 typingUsers={typingUsers}
+                participantsCount={conversation?.participants.length}
             />
 
             <div className="flex-1 overflow-y-auto p-4">

@@ -471,7 +471,6 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-29 — Added Transfer Ownership UI (Frontend):
-  - Added `TRANSFER_OWNERSHIP` mutation.
-  - Added Transfer Ownership button in `MemberItem` menu (visible to owner).
-  - Replaced `window.confirm` with `ConfirmModal` for transfer confirmation.
+2026-12-29 — Fixed group chat header:
+  - `ChatHeader` now shows `participantsCount` instead of "آنلاین" for groups.
+  - Passed `participantsCount` from `page.tsx` to `ChatHeader`.
