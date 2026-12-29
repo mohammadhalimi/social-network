@@ -471,6 +471,7 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-27 — Added `canAddMembers` UI (Frontend):
-  - Added `TOGGLE_CAN_ADD_MEMBERS` mutation.
-  - Added toggle in `MemberItem` for admins (visible only to owner).
+2026-12-29 — Added Transfer Ownership UI (Frontend):
+  - Added `TRANSFER_OWNERSHIP` mutation.
+  - Added Transfer Ownership button in `MemberItem` menu (visible to owner).
+  - Replaced `window.confirm` with `ConfirmModal` for transfer confirmation.

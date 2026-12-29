@@ -555,6 +555,5 @@ Future Features
 □ Groups
 
 ## Last Updated
-2026-12-27 — Added `canAddMembers` toggle (Backend):
-  - Added `toggleCanAddMembers` to `ChatService`.
-  - Added `toggleCanAddMembers` mutation to `chatMutations`.
+2026-12-29 — Added Transfer Ownership (Backend):
+  - Added `transferOwnership` mutation to `chatMutations`.

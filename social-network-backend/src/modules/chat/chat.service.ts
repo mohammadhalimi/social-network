@@ -301,4 +301,22 @@ export class ChatService {
             where: { blockerId, blockedId }
         });
     }
+    async transferOwnership(conversationId: string, requesterId: string, newOwnerId: string) {
+        const requester = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId: requesterId } }
+        });
+        if (requester?.role !== 'OWNER') throw new Error('فقط مالک می‌تواند مالکیت را منتقل کند.');
+
+        // تنزل مالک قبلی به ادمین
+        await prisma.conversationParticipant.update({
+            where: { id: requester.id },
+            data: { role: 'ADMIN' }
+        });
+
+        // ارتقا عضو جدید به مالک
+        return prisma.conversationParticipant.update({
+            where: { conversationId_userId: { conversationId, userId: newOwnerId } },
+            data: { role: 'OWNER' }
+        });
+    }
 }

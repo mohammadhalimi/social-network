@@ -565,3 +565,24 @@ export const TOGGLE_CAN_ADD_MEMBERS: TypedDocumentNode<
     }
   }
 `;
+
+export interface TransferOwnershipResponse {
+    transferOwnership: { success: boolean; message: string };
+}
+
+export interface TransferOwnershipVariables {
+    conversationId: string;
+    newOwnerId: string;
+}
+
+export const TRANSFER_OWNERSHIP: TypedDocumentNode<
+    TransferOwnershipResponse,
+    TransferOwnershipVariables
+> = gql`
+  mutation TransferOwnership($conversationId: ID!, $newOwnerId: ID!) {
+    transferOwnership(conversationId: $conversationId, newOwnerId: $newOwnerId) {
+      success
+      message
+    }
+  }
+`;

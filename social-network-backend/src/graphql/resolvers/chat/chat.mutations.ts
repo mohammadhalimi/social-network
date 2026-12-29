@@ -189,4 +189,9 @@ export const chatMutations = {
         await chatService.toggleCanAddMembers(conversationId, requesterId, userId, canAddMembers);
         return { success: true, message: 'تنظیمات به‌روزرسانی شد.' };
     },
+        transferOwnership: async (_: any, { conversationId, newOwnerId }: any, context: any) => {
+        const requesterId = requireAuth(context);
+        await chatService.transferOwnership(conversationId, requesterId, newOwnerId);
+        return { success: true, message: 'مالکیت گروه منتقل شد.' };
+    },
 };

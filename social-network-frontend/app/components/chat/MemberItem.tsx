@@ -6,11 +6,14 @@ import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { useMutation } from '@apollo/client/react';
 import { getAvatarUrl } from '@/app/lib/utils/avatar';
-import { TOGGLE_CAN_ADD_MEMBERS } from '@/app/graphql/chat.queries';
-import { IConversationParticipant } from '@/app/graphql/chat.queries';
 import { ConfirmModal } from '@/app/components/profile/posts/ConfirmModal';
 import { PROMOTE_TO_ADMIN, DEMOTE_TO_MEMBER, REMOVE_MEMBER } from '@/app/graphql/chat.queries';
 import { Crown, Shield, MoreVertical, UserMinus, ShieldAlert, ShieldCheck } from 'lucide-react';
+import {
+    TRANSFER_OWNERSHIP,
+    TOGGLE_CAN_ADD_MEMBERS,
+    IConversationParticipant
+} from '@/app/graphql/chat.queries';
 
 interface MemberItemProps {
     participant: IConversationParticipant;
@@ -22,17 +25,20 @@ interface MemberItemProps {
 export const MemberItem = ({ participant, conversationId, currentUserRole, currentUserId }: MemberItemProps) => {
     const [showMenu, setShowMenu] = useState(false);
     const [isRemoveConfirmOpen, setIsRemoveConfirmOpen] = useState(false);
-
+    const [isTransferConfirmOpen, setIsTransferConfirmOpen] = useState(false);
     const [promote] = useMutation(PROMOTE_TO_ADMIN, { refetchQueries: ['GetConversations'] });
     const [demote] = useMutation(DEMOTE_TO_MEMBER, { refetchQueries: ['GetConversations'] });
     const [remove] = useMutation(REMOVE_MEMBER, { refetchQueries: ['GetConversations'] });
     const [toggleCanAdd] = useMutation(TOGGLE_CAN_ADD_MEMBERS, {
         refetchQueries: ['GetConversations'],
     });
+    const [transferOwnership] = useMutation(TRANSFER_OWNERSHIP, {
+        refetchQueries: ['GetConversations'],
+    });
     const isOwner = participant.role === 'OWNER';
     const isAdmin = participant.role === 'ADMIN';
     const isMe = participant.user.id === currentUserId;
-
+    const canTransferOwnership = currentUserRole === 'OWNER' && participant.role === 'ADMIN';
     // ✅ مدیرت نقش‌ها فقط برای مالک (روی ادمین‌ها و اعضای دیگه)
     const canManageRoles = currentUserRole === 'OWNER' && !isOwner && !isMe;
     // ✅ حذف عضو: مالک روی همه (به جز خودش)، ادمین روی اعضای عادی (نه روی مالک/ادمین‌های دیگه)
@@ -42,7 +48,7 @@ export const MemberItem = ({ participant, conversationId, currentUserRole, curre
     );
 
     // اگه هیچ اختیاری نداریم، منو رو نشون نده
-    const hasActions = canManageRoles || canRemove;
+    const hasActions = canManageRoles || canRemove || canTransferOwnership; // ✅
 
     const handleAction = async (action: 'promote' | 'demote') => {
         setShowMenu(false);
@@ -82,6 +88,22 @@ export const MemberItem = ({ participant, conversationId, currentUserRole, curre
         } catch (err: any) {
             toast.error(err.message || 'خطا در تغییر تنظیمات');
         }
+    };
+
+    const handleTransferOwnership = async () => {
+        setIsTransferConfirmOpen(false); // بستن مودال
+        try {
+            await transferOwnership({
+                variables: {
+                    conversationId,
+                    newOwnerId: participant.user.id,
+                },
+            });
+            toast.success('مالکیت گروه منتقل شد');
+        } catch (err: any) {
+            toast.error(err.message || 'خطا در انتقال مالکیت');
+        }
+        setShowMenu(false);
     };
 
     return (
@@ -219,6 +241,29 @@ export const MemberItem = ({ participant, conversationId, currentUserRole, curre
                                             <UserMinus size={14} /> حذف از گروه
                                         </button>
                                     )}
+                                    {canTransferOwnership && (
+                                        <button
+                                            onClick={() => {
+                                                setShowMenu(false);
+                                                setIsTransferConfirmOpen(true); // ✅ باز کردن مودال
+                                            }}
+                                            className="
+                                            flex
+                                            items-center
+                                            gap-2
+                                            px-3
+                                            py-2
+                                            text-sm
+                                            text-purple-500
+                                            hover:bg-purple-500/10
+                                            w-full
+                                            text-right
+                                            cursor-pointer
+                                            "
+                                        >
+                                            <Crown size={14} /> انتقال مالکیت
+                                        </button>
+                                    )}
                                 </div>
                             </>
                         )}
@@ -235,6 +280,15 @@ export const MemberItem = ({ participant, conversationId, currentUserRole, curre
                 cancelText="انصراف"
                 onConfirm={handleConfirmRemove}
                 onCancel={() => setIsRemoveConfirmOpen(false)}
+            />
+            <ConfirmModal
+                isOpen={isTransferConfirmOpen}
+                title="انتقال مالکیت گروه"
+                message={`آیا از انتقال مالکیت گروه به ${participant.user.fullName} مطمئن هستید؟ پس از انتقال، شما به ادمین تنزل پیدا می‌کنید.`}
+                confirmText="انتقال مالکیت"
+                cancelText="انصراف"
+                onConfirm={handleTransferOwnership}
+                onCancel={() => setIsTransferConfirmOpen(false)}
             />
         </>
     );
