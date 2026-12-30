@@ -2,11 +2,12 @@
 'use client';
 
 import { AlertTriangle } from 'lucide-react';
+import { ReactNode } from 'react';
 
 interface ConfirmModalProps {
     isOpen: boolean;
     title: string;
-    message: string;
+    message: ReactNode;
     confirmText?: string;
     cancelText?: string;
     onConfirm: () => void;
@@ -72,15 +73,17 @@ export const ConfirmModal = ({
                         {title}
                     </h1>
                 </div>
-
-                <p
-                    className="
+                <div>
+                    <p
+                        className="
                     text-secondary
                     text-sm
                     mb-6
                 ">
-                    {message}
-                </p>
+                        {message}
+                    </p>
+                </div>
+
 
                 <div
                     className="

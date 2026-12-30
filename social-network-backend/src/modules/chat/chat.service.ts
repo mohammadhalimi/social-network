@@ -362,4 +362,35 @@ export class ChatService {
 
         return forwardedMessage;
     }
+        async deleteConversation(conversationId: string, userId: string, hardDelete: boolean) {
+        const participant = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId, userId } },
+        });
+        if (!participant) throw new Error('شما عضو این چت نیستید.');
+
+        if (hardDelete) {
+            // ✅ Hard Delete: کل چت و پیام‌ها پاک می‌شن (برای همه)
+            // فقط اگه چت خصوصی باشه یا کاربر مالک گروه باشه
+            const conversation = await prisma.conversation.findUnique({
+                where: { id: conversationId },
+            });
+
+            if (conversation?.type === 'PRIVATE') {
+                // چت خصوصی: کل چت پاک می‌شه
+                await prisma.conversation.delete({ where: { id: conversationId } });
+            } else if (conversation?.type === 'GROUP') {
+                // گروه: فقط مالک می‌تونه کل گروه رو پاک کنه
+                if (participant.role !== 'OWNER') {
+                    throw new Error('فقط مالک گروه می‌تواند گروه را حذف کند.');
+                }
+                await prisma.conversation.delete({ where: { id: conversationId } });
+            }
+        } else {
+            // ✅ Soft Delete: فقط از لیست کاربر حذف می‌شه (isDeleted = true)
+            await prisma.conversationParticipant.update({
+                where: { id: participant.id },
+                data: { isDeleted: true },
+            });
+        }
+    }
 }

@@ -663,3 +663,24 @@ export const FORWARD_MESSAGE: TypedDocumentNode<ForwardMessageResponse, ForwardM
     }
   }
 `;
+
+export interface DeleteConversationResponse {
+    deleteConversation: { success: boolean; message: string };
+}
+
+export interface DeleteConversationVariables {
+    conversationId: string;
+    hardDelete: boolean;
+}
+
+export const DELETE_CONVERSATION: TypedDocumentNode<
+    DeleteConversationResponse,
+    DeleteConversationVariables
+> = gql`
+  mutation DeleteConversation($conversationId: ID!, $hardDelete: Boolean!) {
+    deleteConversation(conversationId: $conversationId, hardDelete: $hardDelete) {
+      success
+      message
+    }
+  }
+`;

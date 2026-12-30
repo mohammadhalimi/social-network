@@ -471,9 +471,8 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-30 — Added Message Forwarding UI (Frontend):
-  - Added `FORWARD_MESSAGE` mutation.
-  - Added Forward button in `MessageBubble` menu (for all message types).
-  - Created `ForwardModal` (select target conversation).
-  - Display "فوروارد شده از ..." on forwarded messages.
-  - Added `forwardingMessage` state in `useChatRoom`.
+2026-12-31 — Added Delete Conversation UI (Frontend):
+  - Added `DELETE_CONVERSATION` mutation.
+  - Added menu (three dots) to each conversation in `ConversationList`.
+  - Added `ConfirmModal` with hard delete checkbox.
+  - Updated `ConfirmModal` to accept `ReactNode` for `message`.

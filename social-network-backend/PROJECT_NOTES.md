@@ -555,7 +555,6 @@ Future Features
 □ Groups
 
 ## Last Updated
-2026-12-30 — Added Message Forwarding (Backend):
-  - Added `forwardMessage` service (copies message to target chat + sets `forwardedFromId`).
-  - Added `forwardMessage` mutation (with socket emit to target conversation).
-  - Updated `chat.service` to include `forwardedFrom` in forward.
+2026-12-31 — Added Delete Conversation (Backend):
+  - Added `deleteConversation` service (soft/hard delete).
+  - Added `deleteConversation` mutation.

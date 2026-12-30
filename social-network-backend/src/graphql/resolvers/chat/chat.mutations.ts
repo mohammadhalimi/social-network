@@ -210,7 +210,7 @@ export const chatMutations = {
             __typename: 'Message', // ✅
             createdAt: new Date(message.createdAt).toISOString(),
             editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
-            sender: { ...mapUser(message.sender), __typename: 'User' }, 
+            sender: { ...mapUser(message.sender), __typename: 'User' },
             forwardedFrom: message.forwardedFrom ? { ...mapUser(message.forwardedFrom), __typename: 'User' } : null,
             replyTo: null, // ✅ (چون پیام فورواردشده ریپلای نداره)
         };
@@ -234,6 +234,14 @@ export const chatMutations = {
             success: true,
             message: 'پیام فوروارد شد.',
             messageData: formattedMessage,
+        };
+    },
+    deleteConversation: async (_: any, { conversationId, hardDelete }: any, context: any) => {
+        const userId = requireAuth(context);
+        await chatService.deleteConversation(conversationId, userId, hardDelete);
+        return {
+            success: true,
+            message: hardDelete ? 'چت برای همه حذف شد.' : 'چت از لیست شما حذف شد.',
         };
     },
 };
