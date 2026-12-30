@@ -319,4 +319,10 @@ export class ChatService {
             data: { role: 'OWNER' }
         });
     }
+    async markConversationAsRead(conversationId: string, userId: string) {
+        await prisma.conversationParticipant.update({
+            where: { conversationId_userId: { conversationId, userId } },
+            data: { lastReadAt: new Date() },
+        });
+    }
 }

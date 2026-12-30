@@ -2,10 +2,12 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Menu, X, Home, Search, LogIn } from 'lucide-react';
+import { useQuery } from '@apollo/client/react';
+import { Menu, X, Home, Search, LogIn, MessageCircle } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getAvatarUrl } from '@/app/lib/utils/avatar';
 import { toggleMobileMenu } from '@/app/redux/uiSlice';
+import { GET_CONVERSATIONS } from '@/app/graphql/chat.queries';
 import { useAppSelector, useAppDispatch } from '@/app/redux/hooks';
 import { NotificationBell } from '../notification/NotificationBell';
 
@@ -15,6 +17,14 @@ export const Header = () => {
     const { user } = useAppSelector((state) => state.auth);
     const { isMobileMenuOpen } = useAppSelector((state) => state.ui);
     const avatarUrl = user?.avatar ? getAvatarUrl(user.avatar) : null;
+    const { data: convData } = useQuery(GET_CONVERSATIONS, {
+        variables: { limit: 100, offset: 0 },
+    });
+
+    const totalUnreadCount = convData?.getConversations?.reduce(
+        (sum: number, conv: any) => sum + (conv.unreadCount || 0),
+        0
+    ) || 0;
 
     const showMobileMenuButton = user && pathname === '/profile';
     const isActive = (path: string) => pathname === path;
@@ -39,7 +49,7 @@ export const Header = () => {
             top-0
             z-40
             ">
-            
+
             {/* سمت راست: دکمه منو موبایل + لوگو */}
             <div
                 className="
@@ -94,7 +104,7 @@ export const Header = () => {
                     gap-2
                     sm:gap-3
                     ">
-                    
+
                     {/* آیکون‌های ناوبری (فقط تو سایز دسکتاپ) */}
                     <div
                         className="
@@ -111,10 +121,10 @@ export const Header = () => {
                             p-2
                             rounded-xl
                             transition-colors
-                            ${isActive('/') 
-                                ? 'text-primary bg-primary/10' 
-                                : 'text-secondary hover:text-primary hover:bg-border/50'
-                            }
+                            ${isActive('/')
+                                    ? 'text-primary bg-primary/10'
+                                    : 'text-secondary hover:text-primary hover:bg-border/50'
+                                }
                             `}
                             title="خانه"
                         >
@@ -127,19 +137,53 @@ export const Header = () => {
                             p-2
                             rounded-xl
                             transition-colors
-                            ${isActive('/search') 
-                                ? 'text-primary bg-primary/10' 
-                                : 'text-secondary hover:text-primary hover:bg-border/50'
-                            }
+                            ${isActive('/search')
+                                    ? 'text-primary bg-primary/10'
+                                    : 'text-secondary hover:text-primary hover:bg-border/50'
+                                }
                             `}
                             title="جستجو"
                         >
                             <Search size={22} className={isActive('/search') ? 'fill-primary/20' : ''} />
                         </Link>
+                        <Link
+                            href="/messages"
+                            className={`
+                            p-2
+                            rounded-xl
+                            transition-colors
+                            relative
+                            ${isActive('/messages')
+                                    ? 'text-primary bg-primary/10'
+                                    : 'text-secondary hover:text-primary hover:bg-border/50'
+                                }
+                            `}
+                            title="پیام‌ها"
+                        >
+                            <MessageCircle size={22} className={isActive('/messages') ? 'fill-primary/20' : ''} />
+                            {totalUnreadCount > 0 && (
+                                <span
+                                className="
+                                absolute
+                                -top-1
+                                -right-1
+                                w-4
+                                h-4
+                                bg-red-500
+                                text-white
+                                text-[10px]
+                                rounded-full
+                                flex
+                                items-center
+                                justify-center">
+                                    {totalUnreadCount > 9 ? '9+' : totalUnreadCount}
+                                </span>
+                            )}
+                        </Link>
                     </div>
 
                     <NotificationBell />
-                    
+
                     <Link
                         href="/profile"
                         className="
@@ -194,6 +238,7 @@ export const Header = () => {
                     ورود / ثبت‌نام
                 </Link>
             )}
+
         </header>
     );
 };

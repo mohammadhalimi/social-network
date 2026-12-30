@@ -586,3 +586,23 @@ export const TRANSFER_OWNERSHIP: TypedDocumentNode<
     }
   }
 `;
+
+export interface MarkConversationAsReadResponse {
+    markConversationAsRead: { success: boolean; message: string };
+}
+
+export interface MarkConversationAsReadVariables {
+    conversationId: string;
+}
+
+export const MARK_CONVERSATION_AS_READ: TypedDocumentNode<
+    MarkConversationAsReadResponse,
+    MarkConversationAsReadVariables
+> = gql`
+  mutation MarkConversationAsRead($conversationId: ID!) {
+    markConversationAsRead(conversationId: $conversationId) {
+      success
+      message
+    }
+  }
+`;

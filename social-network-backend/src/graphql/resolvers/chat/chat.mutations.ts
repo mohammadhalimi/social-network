@@ -194,4 +194,9 @@ export const chatMutations = {
         await chatService.transferOwnership(conversationId, requesterId, newOwnerId);
         return { success: true, message: 'مالکیت گروه منتقل شد.' };
     },
+    markConversationAsRead: async (_: any, { conversationId }: any, context: any) => {
+        const userId = requireAuth(context);
+        await chatService.markConversationAsRead(conversationId, userId);
+        return { success: true, message: 'چت خوانده شد.' };
+    },
 };

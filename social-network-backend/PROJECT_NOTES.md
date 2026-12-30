@@ -555,5 +555,7 @@ Future Features
 □ Groups
 
 ## Last Updated
-2026-12-29 — Added Transfer Ownership (Backend):
-  - Added `transferOwnership` mutation to `chatMutations`.
+2026-12-30 — Added Unread Count (Backend):
+  - Added `lastReadAt` to `ConversationParticipant`.
+  - Updated `getConversations` to compute `unreadCount` per conversation.
+  - Added `markConversationAsRead` service and mutation.

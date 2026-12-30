@@ -471,6 +471,8 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-29 — Fixed group chat header:
-  - `ChatHeader` now shows `participantsCount` instead of "آنلاین" for groups.
-  - Passed `participantsCount` from `page.tsx` to `ChatHeader`.
+2026-12-30 — Added Unread Count UI (Frontend):
+  - Added `MARK_CONVERSATION_AS_READ` mutation.
+  - `useChatRoom` marks conversation as read on open.
+  - `ConversationList` displays per-chat unread badge.
+  - `Header` and `BottomNav` display total unread badge.

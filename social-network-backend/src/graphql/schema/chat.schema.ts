@@ -100,6 +100,7 @@ export const chatTypeDefs = `
     deleteConversation(conversationId: ID!, hardDelete: Boolean!): BlockResponse!
     blockUser(userId: ID!): BlockResponse!
     unblockUser(userId: ID!): BlockResponse!
+    markConversationAsRead(conversationId: ID!): BlockResponse!
     
     # ✅ گروه‌ها
     createGroup(name: String!, description: String, avatar: String, memberIds: [ID!]!): ConversationResponse!

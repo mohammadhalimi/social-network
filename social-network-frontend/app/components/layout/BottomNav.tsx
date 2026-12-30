@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Home, Search, Bell } from 'lucide-react';
+import { Home, Search, Bell, MessageCircle } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getAvatarUrl } from '@/app/lib/utils/avatar';
 import { useAppSelector } from '@/app/redux/hooks';
 import { useNotifications } from '@/app/hooks/useNotifications';
+import { useQuery } from '@apollo/client/react';
+import { GET_CONVERSATIONS } from '@/app/graphql/chat.queries';
 
 export const BottomNav = () => {
     const pathname = usePathname();
@@ -15,6 +17,13 @@ export const BottomNav = () => {
     const avatarUrl = user?.avatar ? getAvatarUrl(user.avatar) : null;
 
     const isActive = (path: string) => pathname === path;
+    const { data: convData } = useQuery(GET_CONVERSATIONS, {
+        variables: { limit: 100, offset: 0 },
+    });
+    const totalUnreadCount = convData?.getConversations?.reduce(
+        (sum: number, conv: any) => sum + (conv.unreadCount || 0),
+        0
+    ) || 0;
 
     // ✅ تو صفحات Auth نوار پایین نمایش داده نشه
     if (pathname.startsWith('/auth')) return null;
@@ -56,10 +65,10 @@ export const BottomNav = () => {
                     h-full
                     space-y-1
                     transition-colors
-                    ${isActive('/') 
-                        ? 'text-primary' 
-                        : 'text-secondary hover:text-primary'
-                    }
+                    ${isActive('/')
+                            ? 'text-primary'
+                            : 'text-secondary hover:text-primary'
+                        }
                     `}
                 >
                     <Home size={24} className={isActive('/') ? 'fill-primary/20' : ''} />
@@ -80,10 +89,10 @@ export const BottomNav = () => {
                     h-full
                     space-y-1
                     transition-colors
-                    ${isActive('/search') 
-                        ? 'text-primary' 
-                        : 'text-secondary hover:text-primary'
-                    }
+                    ${isActive('/search')
+                            ? 'text-primary'
+                            : 'text-secondary hover:text-primary'
+                        }
                     `}
                 >
                     <Search size={24} className={isActive('/search') ? 'fill-primary/20' : ''} />
@@ -104,10 +113,10 @@ export const BottomNav = () => {
                     h-full
                     space-y-1
                     transition-colors
-                    ${isActive('/notifications') 
-                        ? 'text-primary' 
-                        : 'text-secondary hover:text-primary'
-                    }
+                    ${isActive('/notifications')
+                            ? 'text-primary'
+                            : 'text-secondary hover:text-primary'
+                        }
                     `}
                 >
                     <div className="relative">
@@ -151,10 +160,10 @@ export const BottomNav = () => {
                     h-full
                     space-y-1
                     transition-colors
-                    ${isActive('/profile') 
-                        ? 'text-primary' 
-                        : 'text-secondary hover:text-primary'
-                    }
+                    ${isActive('/profile')
+                            ? 'text-primary'
+                            : 'text-secondary hover:text-primary'
+                        }
                     `}
                 >
                     <div
@@ -193,6 +202,44 @@ export const BottomNav = () => {
                         )}
                     </div>
                     <span className="text-[10px] font-medium">پروفایل</span>
+                </Link>
+
+                <Link
+                    href="/messages"
+                    className={`
+                        relative
+                        flex
+                        flex-col
+                        items-center
+                        justify-center
+                        w-full
+                        h-full
+                        space-y-1
+                        transition-colors
+                        ${isActive('/messages') ? 'text-primary' : 'text-secondary hover:text-primary'
+                        }`}
+                >
+                    <div className="relative">
+                        <MessageCircle size={24} className={isActive('/messages') ? 'fill-primary/20' : ''} />
+                        {totalUnreadCount > 0 && (
+                            <span
+                                className="
+                                absolute
+                                -top-1
+                                -right-1
+                                w-4
+                                h-4
+                                bg-red-500
+                                text-white
+                                text-[10px]
+                                rounded-full
+                                flex items-center
+                                justify-center">
+                                {totalUnreadCount > 9 ? '9+' : totalUnreadCount}
+                            </span>
+                        )}
+                    </div>
+                    <span className="text-[10px] font-medium">پیام‌ها</span>
                 </Link>
             </div>
         </nav>

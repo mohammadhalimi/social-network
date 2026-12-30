@@ -15,6 +15,7 @@ import {
     BLOCK_USER,
     IMessage,
     UNBLOCK_USER,
+    MARK_CONVERSATION_AS_READ
 } from '@/app/graphql/chat.queries';
 
 export const useChatRoom = () => {
@@ -56,6 +57,9 @@ export const useChatRoom = () => {
     const [editMessageMutation] = useMutation(EDIT_MESSAGE);
     const [deleteMessageMutation] = useMutation(DELETE_MESSAGE);
     const [blockUserMutation] = useMutation(BLOCK_USER, { refetchQueries: ['GetConversations'] });
+    const [markAsRead] = useMutation(MARK_CONVERSATION_AS_READ, {
+        refetchQueries: ['GetConversations'],
+    });
 
     // ✅ Effectها
     useEffect(() => {
@@ -180,6 +184,11 @@ export const useChatRoom = () => {
             socket.off('chat:typing', handleTyping);
         };
     }, [socket, conversationId, client, otherParticipant]);
+    // ✅ وقتی کاربر وارد چت شد، علامت‌گذاری کن
+    useEffect(() => {
+        if (!conversationId) return;
+        markAsRead({ variables: { conversationId } });
+    }, [conversationId, markAsRead]);
 
     // ✅ Handlerها
     const handleBlock = async () => {

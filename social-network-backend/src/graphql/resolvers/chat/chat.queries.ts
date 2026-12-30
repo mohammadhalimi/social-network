@@ -21,9 +21,24 @@ export const chatQueries = {
             skip: offset,
         });
 
-        // ✅ اول blockedByMe رو حساب کن
         const enhancedConversations = await Promise.all(
             conversations.map(async (conv: any) => {
+                // ✅ پیدا کردن خود کاربر تو participants (برای lastReadAt)
+                const currentParticipant = conv.participants.find(
+                    (p: any) => p.userId === userId
+                );
+                const lastReadAt = currentParticipant?.lastReadAt;
+
+                // ✅ محاسبه unreadCount (پیام‌های دیگران بعد از lastReadAt)
+                const unreadCount = await prisma.message.count({
+                    where: {
+                        conversationId: conv.id,
+                        senderId: { not: userId },
+                        ...(lastReadAt ? { createdAt: { gt: lastReadAt } } : {}),
+                    },
+                });
+
+                // ✅ blockedByMe (برای PV)
                 let blockedByMe = false;
                 if (conv.type === 'PRIVATE') {
                     const other = conv.participants.find((p: any) => p.userId !== userId);
@@ -34,16 +49,15 @@ export const chatQueries = {
                         blockedByMe = !!block;
                     }
                 }
-                return { ...conv, blockedByMe };
+
+                return { ...conv, unreadCount, blockedByMe };
             })
         );
 
-        // ✅ بعد همه چیز رو فرمت کن
         return enhancedConversations.map((conv: any) => ({
             ...conv,
             createdAt: new Date(conv.createdAt).toISOString(),
             updatedAt: new Date(conv.updatedAt).toISOString(),
-            blockedByMe: conv.blockedByMe,
             participants: conv.participants.map((p: any) => ({
                 ...p,
                 user: mapUser(p.user)
@@ -54,7 +68,6 @@ export const chatQueries = {
                 editedAt: conv.lastMessage.editedAt ? new Date(conv.lastMessage.editedAt).toISOString() : null,
                 sender: mapUser(conv.lastMessage.sender)
             } : null,
-            unreadCount: 0,
         }));
     },
 

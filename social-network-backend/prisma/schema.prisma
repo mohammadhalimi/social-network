@@ -276,6 +276,7 @@ model ConversationParticipant {
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([conversationId, userId])
+  lastReadAt DateTime?
 }
 
 model Message {
