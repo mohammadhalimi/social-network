@@ -51,6 +51,7 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - **Runtime:** Node.js + TypeScript
 - **Framework:** Express
 - **GraphQL:** graphql-http + @graphql-tools/schema
+- **GraphQL (AST, for tests):** graphql
 - **Database:** PostgreSQL + Prisma 7 (with @prisma/adapter-pg)
 - **Real-time:** socket.io
 - **Auth:** JWT + bcryptjs
@@ -85,11 +86,17 @@ Instagram-like social network backend API, built with **Layered Architecture**.
   - `post.schema.ts`
   - `story.schema.ts`
   - `notification.schema.ts`
+  - `chat.schema.ts` 
 - `resolvers/`
   - `user.resolvers.ts` — Merges user resolvers
   - `post.resolvers.ts` — Merges post resolvers
   - `story.resolvers.ts` — Merges story resolvers
   - `notification.resolvers.ts` — Merges notification resolvers
+  - `chat.resolvers.ts`
+  - `chat/`
+    - `chat.queries.ts`
+    - `chat.mutations.ts`
+    - `__tests__/`  
   - `user/`
     - `user.queries.ts`
     - `auth.resolvers.ts`
@@ -115,6 +122,7 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - `upload.route.ts` — POST /upload-avatar
 - `post-media.route.ts` — POST /upload-post-media, DELETE /delete-post-media
 - `story-media.route.ts` — POST /upload-story-media, DELETE /delete-story-media
+- `chat-media.route.ts`
 - `__tests__/`
 
 #### `src/socket/`
@@ -127,6 +135,7 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - `post-media.service.ts` — Post media upload
 - `story-media.service.ts` — Story media upload
 - `story-cleanup.service.ts` — Expired story cleanup
+- `chat-media.service.ts` 
 - `__tests__/`
 
 #### `src/modules/`
@@ -136,6 +145,9 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - `profile/`
   - `profile.service.ts`
   - `__tests__/profile.service.test.ts`
+- `chat/`
+  - `chat.service.ts`
+  - `__tests__/`
 
 ### Data Access Layer
 
@@ -269,6 +281,24 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - Fields: id, blockerId, blockedId, createdAt
 - Unique: [blockerId, blockedId]
 
+### ConversationParticipant
+- Fields: id, conversationId, userId, role, canAddMembers, isDeleted, joinedAt, lastReadAt
+- Unique: [conversationId, userId]
+
+### Message
+- Fields: id, conversationId, senderId, content, mediaUrl, type, createdAt, isDeleted, isEdited, editedAt, replyToId, forwardedFromId, replyToId , forwardedFromId
+- Enum: MessageType (TEXT, IMAGE, VIDEO, VOICE, AUDIO, FILE) 
+- Relations: replyTo, replies, forwardedFrom 
+
+### Conversation
+- Fields: id, type, lastMessageId, createdAt, updatedAt
+- Enum: ConversationType (PRIVATE, GROUP) 
+- Relations: participants, messages, lastMessage, groupInfo
+
+### Block
+- Fields: id, blockerId, blockedId, createdAt
+- Unique: [blockerId, blockedId]
+
 ## Implemented Features
 
 ### Auth (Service Layer: `modules/auth`)
@@ -347,14 +377,19 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - [x] blockUser, unblockUser
 - [x] getConversations, getMessages
 - [x] Real-time edit/delete message (Socket.IO events)
-- [x] createGroup (Backend)
-- [x] updateGroupInfo, addMember (Backend)
-- [x] Group management: leaveGroup, removeMember, promoteToAdmin, demoteToMember (Backend)
+- [x] createGroup
+- [x] updateGroupInfo, addMember
+- [x] leaveGroup, removeM
+- [x] toggleCanAddMembers 
 - [x] Chat media upload endpoint (`/upload-chat-media`)
-- [x] blockUser / unblockUser (Backend)
-- [x] blockedByMe field on Conversation
-- [x] unblockUser (Backend)
+- [x] unreadCount per conversation + markConversationAsRead
+- [x] forwardMessage  
+- [x] deleteConversation (soft/hard)  
 - [x] Socket security: membership check on `chat:join`
+- [x] typing indicator (chat:typing)  
+- [x] online status (user:online, user:offline, user:getOnlineStatus)  
+- [x] blockedByMe field on Conversation
+- [x] Real-time block/unblock (user:blockedBy, user:unblockedBy)  
 
 ## Tests Written
 
@@ -455,9 +490,15 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 ## Key Implementation Details
 
 ### Chat (Real-time)
-- `chat:join` / `chat:leave`: join/leave a conversation room.
-- `chat:newMessage`: emitted by backend, listened by frontend.
+- `chat:join` / `chat:leave`: join/leave a conversation room (with membership check).
+- `chat:newMessage`: emitted to `user:${userId}` rooms (all tabs/devices) by `sendMessage`.
+- `chat:messageEdited` / `chat:messageDeleted`: emitted to `conversation:${conversationId}`.
+- `chat:typing`: emitted to `conversation:${conversationId}` (typing indicator).
+- `user:online` / `user:offline`: broadcast on socket connect/disconnect.
+- `user:getOnlineStatus` / `user:onlineStatus`: initial online status.
+- `user:blockedBy` / `user:unblockedBy`: emitted to target user on block/unblock.
 - `getIO()`: helper to access Socket.IO instance from resolvers.
+- `useGlobalChatListener` (frontend): handles `chat:newMessage` globally.
 
 ### Saved Posts
 - `isSaved` field computed from `savedBy: { where: { userId } }` in Prisma.
@@ -523,6 +564,7 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - `DATABASE_URL` — PostgreSQL connection string
 - `JWT_SECRET` — JWT signing secret
 - `PORT` — Server port (default 4000)
+- `CLIENT_URL` — Frontend URL for CORS (default: http://localhost:3000)  # ✅ اضافه کن
 
 ## Useful Commands
 
@@ -549,10 +591,8 @@ Playground: http://localhost:4000/playground
 
 Uploads: http://localhost:4000/uploads/...
 
-Future Features
-□ Saved Posts
-□ Direct Messages
-□ Groups
+## Future Features
+□ AI-powered Feed (recommendation)
 
 ## Last Updated
 2026-12-31 — Added Delete Conversation (Backend):

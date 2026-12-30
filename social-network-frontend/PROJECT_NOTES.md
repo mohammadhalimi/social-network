@@ -34,21 +34,23 @@ src/app/
 │ └── search/ # Search page
 │
 ├── components/
-├── chat/
-│   ├── [id]/                    # ✅ جدید (اتاق چت)
-│   │   ├── ChatHeader.tsx
-│   │   ├── ChatBlockedBanner.tsx
-│   │   └── useChatRoom.ts
-│   ├── AddMemberModal.tsx
-│   ├── AudioPlayer.tsx
-│   ├── ConversationList.tsx
-│   ├── CreateGroupModal.tsx
-│   ├── EditMessageModal.tsx
-│   ├── GroupInfoModal.tsx
-│   ├── MemberItem.tsx
-│   ├── MessageBubble.tsx
-│   ├── MessageInput.tsx
-│   └── MessageList.tsx
+│ ├── chat/                    # ✅
+│ │   ├── [id]/
+│ │   │   ├── ChatHeader.tsx
+│ │   │   ├── ChatBlockedBanner.tsx
+│ │   │   └── useChatRoom.ts
+│ │   ├── AddMemberModal.tsx
+│ │   ├── AudioPlayer.tsx
+│ │   ├── ConversationList.tsx
+│ │   ├── CreateGroupModal.tsx
+│ │   ├── EditMessageModal.tsx
+│ │   ├── ForwardModal.tsx          # ✅ اضافه کن
+│ │   ├── GlobalListeners.tsx       # ✅ اضافه کن
+│ │   ├── GroupInfoModal.tsx
+│ │   ├── MemberItem.tsx
+│ │   ├── MessageBubble.tsx
+│ │   ├── MessageInput.tsx
+│ │   └── MessageList.tsx
 │ ├── layout/ # Shared layout components
 │ │ └── Header.tsx
 │ │ └── BottomNav.tsx
@@ -240,33 +242,36 @@ story/
 - [x] ImagePreviewModal
 - [x] ConfirmModal
 
-### Chat (Direct Messages)
-- [x] ConversationList (sidebar)
-- [x] Chat room (`/messages/[id]`)
+### Chat (Direct Messages & Groups)
+- [x] ConversationList (sidebar) with unread badge
+- [x] Chat room (`/messages/[id]`) — Telegram-like responsive layout
 - [x] MessageList, MessageBubble, MessageInput
 - [x] Real-time messaging via Socket.IO (`chat:join`, `chat:leave`, `chat:newMessage`)
 - [x] Start private chat from user profile
-- [x] Telegram-like responsive layout (two-pane on desktop, single-pane on mobile)
 - [x] Edit message (custom modal)
 - [x] Delete message (custom confirm modal)
-- [x] Edit message (with modal)
-- [x] Delete message (with confirm modal)
 - [x] Real-time sync of edits/deletes via Apollo Cache
+- [x] Reply to message (with quote + jump-to-reply)
+- [x] Forward message (to another chat)
+- [x] Media upload (image, video, audio, file)
+- [x] Record and send voice messages (MediaRecorder)
+- [x] Custom audio player (Telegram-like UI)
+- [x] Block/unblock user (with confirmation modal + real-time events)
+- [x] Different message for blocker vs blocked
+- [x] Sender avatar displayed next to messages (PV & group)
+- [x] Typing indicator (with names in groups)
+- [x] Online status (real-time + logout)
+- [x] Unread count per conversation + total badge in Header/BottomNav
+- [x] Delete conversation (soft/hard)
 - [x] Create group (modal + follower selection)
 - [x] GroupInfoModal (view/edit group, see members)
 - [x] AddMemberModal (add followers to group)
-- [x] GroupInfoModal (view/edit, add member)
 - [x] Member roles management (promote/demote)
 - [x] Remove member (confirm modal)
 - [x] Leave group (confirm modal)
-- [x] Media upload endpoint (`/upload-chat-media`)
-- [x] Record and send voice messages (MediaRecorder)
-- [x] Custom audio player (Telegram-like UI)
-- [x] Block user with confirmation modal
-- [x] Different message for blocker vs blocked
-- [x] Unblock user from blocked banner
-- [x] Fixed real-time new message cache update
-- [x] Sender avatar displayed next to messages (PV & group)
+- [x] Transfer ownership (confirm modal)
+- [x] `canAddMembers` toggle for admins
+- [x] Group avatar upload + preview modal
 
 ## Tests Written
 
@@ -406,24 +411,22 @@ story/
 - `SOCKET_URL` read inside `useEffect` (not module-level) for testability.
 - Events: `connect`, `disconnect`, `connect_error`.
 - Cleanup: `socket.disconnect()` on unmount.
-- Event `notification:new` for new notifications.
 - `console.log` only in development (`NODE_ENV === 'development'`).
+- **Chat events:** `chat:join`, `chat:leave`, `chat:newMessage`, `chat:messageEdited`, `chat:messageDeleted`, `chat:typing`.
+- **User events:** `user:online`, `user:offline`, `user:getOnlineStatus`, `user:onlineStatus`, `user:blockedBy`, `user:unblockedBy`.
+- **Global listener:** `useGlobalChatListener` in `Providers` handles `chat:newMessage` globally.
 
 ### Apollo Client
 - `credentials: 'include'` to send cookies.
 - `fetchPolicy: 'network-only'` in `apollo-client.ts`.
 - `errorPolicy: 'all'` in `useMutation`.
-- Uses `cache.modify` and `writeQuery` for cache updates.
+- Uses `cache.modify`, `writeQuery`, and `updateQuery` for cache updates.
+- `useGlobalChatListener`: `updateQuery` on `GET_MESSAGES` for real-time new messages.
 
 ### Redux
 - `uiSlice` for UI State (`isMobileMenuOpen`, `postModalId`).
 - `window.store` in Development for debugging.
 - `useAppDispatch`, `useAppSelector` hooks.
-
-### Socket
-- `SocketProvider` with `credentials: 'include'`.
-- `useSocket` hook.
-- Event `notification:new` for new notifications.
 
 ### RTL
 - `dir="rtl"` in `layout.tsx`.
@@ -467,8 +470,7 @@ Refactoring large components into smaller ones.
 Improving readability and scalability.
 
 ## Future Features
-□ Groups (still remaining)
-□ Media messages (image, video, voice)
+□ AI-powered Feed (recommendation)
 
 ## Last Updated
 2026-12-31 — Added Delete Conversation UI (Frontend):
