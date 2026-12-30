@@ -28,6 +28,7 @@ export interface IMessage {
   editedAt: string | null;
   sender: IChatUser;
   replyTo?: IMessage | null;
+  forwardedFrom?: IChatUser | null;
 }
 
 export interface IConversationParticipant {
@@ -133,6 +134,12 @@ export const GET_MESSAGES: TypedDocumentNode<GetMessagesResponse, GetMessagesVar
       isEdited
       editedAt
       sender {
+        id
+        username
+        fullName
+        avatar
+      }
+      forwardedFrom {
         id
         username
         fullName
@@ -258,6 +265,12 @@ export const SEND_MESSAGE: TypedDocumentNode<SendMessageResponse, SendMessageVar
         isEdited
         editedAt
         sender {
+          id
+          username
+          fullName
+          avatar
+        }
+        forwardedFrom {
           id
           username
           fullName
@@ -545,18 +558,18 @@ export const LEAVE_GROUP: TypedDocumentNode<LeaveGroupResponse, LeaveGroupVariab
 `;
 
 export interface ToggleCanAddMembersResponse {
-    toggleCanAddMembers: { success: boolean; message: string };
+  toggleCanAddMembers: { success: boolean; message: string };
 }
 
 export interface ToggleCanAddMembersVariables {
-    conversationId: string;
-    userId: string;
-    canAddMembers: boolean;
+  conversationId: string;
+  userId: string;
+  canAddMembers: boolean;
 }
 
 export const TOGGLE_CAN_ADD_MEMBERS: TypedDocumentNode<
-    ToggleCanAddMembersResponse,
-    ToggleCanAddMembersVariables
+  ToggleCanAddMembersResponse,
+  ToggleCanAddMembersVariables
 > = gql`
   mutation ToggleCanAddMembers($conversationId: ID!, $userId: ID!, $canAddMembers: Boolean!) {
     toggleCanAddMembers(conversationId: $conversationId, userId: $userId, canAddMembers: $canAddMembers) {
@@ -567,17 +580,17 @@ export const TOGGLE_CAN_ADD_MEMBERS: TypedDocumentNode<
 `;
 
 export interface TransferOwnershipResponse {
-    transferOwnership: { success: boolean; message: string };
+  transferOwnership: { success: boolean; message: string };
 }
 
 export interface TransferOwnershipVariables {
-    conversationId: string;
-    newOwnerId: string;
+  conversationId: string;
+  newOwnerId: string;
 }
 
 export const TRANSFER_OWNERSHIP: TypedDocumentNode<
-    TransferOwnershipResponse,
-    TransferOwnershipVariables
+  TransferOwnershipResponse,
+  TransferOwnershipVariables
 > = gql`
   mutation TransferOwnership($conversationId: ID!, $newOwnerId: ID!) {
     transferOwnership(conversationId: $conversationId, newOwnerId: $newOwnerId) {
@@ -588,21 +601,65 @@ export const TRANSFER_OWNERSHIP: TypedDocumentNode<
 `;
 
 export interface MarkConversationAsReadResponse {
-    markConversationAsRead: { success: boolean; message: string };
+  markConversationAsRead: { success: boolean; message: string };
 }
 
 export interface MarkConversationAsReadVariables {
-    conversationId: string;
+  conversationId: string;
 }
 
 export const MARK_CONVERSATION_AS_READ: TypedDocumentNode<
-    MarkConversationAsReadResponse,
-    MarkConversationAsReadVariables
+  MarkConversationAsReadResponse,
+  MarkConversationAsReadVariables
 > = gql`
   mutation MarkConversationAsRead($conversationId: ID!) {
     markConversationAsRead(conversationId: $conversationId) {
       success
       message
+    }
+  }
+`;
+
+export interface ForwardMessageResponse {
+  forwardMessage: {
+    success: boolean;
+    message: string;
+    messageData: IMessage | null;
+  };
+}
+
+export interface ForwardMessageVariables {
+  messageId: string;
+  targetConversationId: string;
+}
+
+export const FORWARD_MESSAGE: TypedDocumentNode<ForwardMessageResponse, ForwardMessageVariables> = gql`
+  mutation ForwardMessage($messageId: ID!, $targetConversationId: ID!) {
+    forwardMessage(messageId: $messageId, targetConversationId: $targetConversationId) {
+      success
+      message
+      messageData {
+        id
+        content
+        mediaUrl
+        type
+        createdAt
+        isDeleted
+        isEdited
+        editedAt
+        forwardedFrom {
+          id
+          username
+          fullName
+          avatar
+        }
+        sender {
+          id
+          username
+          fullName
+          avatar
+        }
+      }
     }
   }
 `;

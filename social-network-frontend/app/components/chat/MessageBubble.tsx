@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { format } from 'date-fns';
 import { AudioPlayer } from './AudioPlayer';
 import { IMessage } from '@/app/graphql/chat.queries';
-import { MoreVertical, Edit2, Trash2, Paperclip, Reply } from 'lucide-react';
+import { MoreVertical, Edit2, Trash2, Paperclip, Reply, Forward } from 'lucide-react';
 import { getAvatarUrl } from '@/app/lib/utils/avatar';
 
 interface MessageBubbleProps {
@@ -18,9 +18,18 @@ interface MessageBubbleProps {
     onDelete?: (message: IMessage) => void;
     onReply?: (message: IMessage) => void;
     onJumpToReply?: (messageId: string) => void;
+    onForward?: (message: IMessage) => void;
 }
 
-export const MessageBubble = ({ message, isMine, senderName, senderAvatar, onEdit, onDelete, onReply, onJumpToReply }: MessageBubbleProps) => {
+export const MessageBubble = ({
+    message,
+    isMine,
+    senderName,
+    senderAvatar,
+    onEdit, onDelete,
+    onReply,
+    onJumpToReply,
+    onForward }: MessageBubbleProps) => {
     const [showMenu, setShowMenu] = useState(false);
 
     if (message.isDeleted) {
@@ -41,6 +50,7 @@ export const MessageBubble = ({ message, isMine, senderName, senderAvatar, onEdi
             </div>
         );
     }
+console.log('MessageBubble:', message.type, 'forwardedFrom:', message.forwardedFrom);
 
     return (
         <div id={`message-${message.id}`} className={`flex ${isMine ? 'justify-end' : 'justify-start'} group gap-2 transition-colors duration-300`}>
@@ -169,6 +179,22 @@ export const MessageBubble = ({ message, isMine, senderName, senderAvatar, onEdi
                                 <Trash2 size={14} /> حذف
                             </button>
                         )}
+                        <button
+                            onClick={() => { onForward?.(message); setShowMenu(false); }}
+                            className="
+                            flex
+                            items-center
+                            gap-2
+                            px-4
+                            py-2
+                            text-sm
+                            text-primary
+                            hover:bg-border/50
+                            w-full
+                            text-right
+                            ">
+                            <Forward size={14} /> فوروارد
+                        </button>
                     </div>
                 )}
             </div>
@@ -193,11 +219,15 @@ export const MessageBubble = ({ message, isMine, senderName, senderAvatar, onEdi
                         {senderName}
                     </span>
                 )}
-
+                {message.forwardedFrom && (
+                    <span className="text-xs text-secondary mb-1 block">
+                        فوروارد شده از {message.forwardedFrom.fullName}
+                    </span>
+                )}
                 {/* ✅ نمایش پیام ریپلای‌شده */}
                 {message.replyTo && (
                     <div
-                    onClick={() => onJumpToReply?.(message.replyTo!.id)}
+                        onClick={() => onJumpToReply?.(message.replyTo!.id)}
                         className={`
                         mb-2
                         p-2

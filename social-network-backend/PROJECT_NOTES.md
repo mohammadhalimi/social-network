@@ -555,7 +555,7 @@ Future Features
 □ Groups
 
 ## Last Updated
-2026-12-30 — Added Unread Count (Backend):
-  - Added `lastReadAt` to `ConversationParticipant`.
-  - Updated `getConversations` to compute `unreadCount` per conversation.
-  - Added `markConversationAsRead` service and mutation.
+2026-12-30 — Added Message Forwarding (Backend):
+  - Added `forwardMessage` service (copies message to target chat + sets `forwardedFromId`).
+  - Added `forwardMessage` mutation (with socket emit to target conversation).
+  - Updated `chat.service` to include `forwardedFrom` in forward.

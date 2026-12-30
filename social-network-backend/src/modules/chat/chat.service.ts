@@ -325,4 +325,41 @@ export class ChatService {
             data: { lastReadAt: new Date() },
         });
     }
+    async forwardMessage(messageId: string, senderId: string, targetConversationId: string) {
+        // ۱. پیام اصلی رو بگیر
+        const originalMessage = await prisma.message.findUnique({
+            where: { id: messageId },
+            include: { sender: true },
+        });
+        if (!originalMessage) throw new Error('پیام یافت نشد.');
+
+        // ۲. چک کن که کاربر عضو چت مقصد هست
+        const participant = await prisma.conversationParticipant.findUnique({
+            where: { conversationId_userId: { conversationId: targetConversationId, userId: senderId } },
+        });
+        if (!participant || participant.isDeleted) {
+            throw new Error('شما عضو چت مقصد نیستید.');
+        }
+
+        // ۳. پیام جدید تو چت مقصد بساز
+        const forwardedMessage = await prisma.message.create({
+            data: {
+                conversationId: targetConversationId,
+                senderId,
+                content: originalMessage.content,
+                mediaUrl: originalMessage.mediaUrl,
+                type: originalMessage.type,
+                forwardedFromId: originalMessage.senderId,
+            },
+             include: { sender: true, forwardedFrom: true },
+        });
+
+        // ۴. آپدیت lastMessage تو چت مقصد
+        await prisma.conversation.update({
+            where: { id: targetConversationId },
+            data: { lastMessageId: forwardedMessage.id },
+        });
+
+        return forwardedMessage;
+    }
 }

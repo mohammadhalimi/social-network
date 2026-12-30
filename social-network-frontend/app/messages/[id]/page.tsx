@@ -10,6 +10,7 @@ import { EditMessageModal } from '@/app/components/chat/EditMessageModal';
 import { ChatHeader } from '@/app/components/chat/[id]/ChatHeader';
 import { ChatBlockedBanner } from '@/app/components/chat/[id]/ChatBlockedBanner';
 import { useChatRoom } from '@/app/components/chat/[id]/useChatRoom';
+import { ForwardModal } from '@/app/components/chat/ForwardModal';
 
 export default function ChatRoomPage() {
     const {
@@ -40,8 +41,10 @@ export default function ChatRoomPage() {
         router,
         handleUnblock,
         typingUsers,
-        replyingTo,        // ✅
+        replyingTo,
         setReplyingTo,
+        forwardingMessage,
+        setForwardingMessage,
     } = useChatRoom();
 
     if (loading) {
@@ -99,6 +102,7 @@ export default function ChatRoomPage() {
                     onDelete={setDeletingMessage}
                     onReply={setReplyingTo}
                     onJumpToReply={handleJumpToReply}
+                    onForward={setForwardingMessage}
                 />
             </div>
 
@@ -149,6 +153,13 @@ export default function ChatRoomPage() {
                     cancelText="انصراف"
                     onConfirm={handleBlock}
                     onCancel={() => setIsBlockConfirmOpen(false)}
+                />
+            )}
+            {forwardingMessage && (
+                <ForwardModal
+                    isOpen={!!forwardingMessage}
+                    onClose={() => setForwardingMessage(null)}
+                    message={forwardingMessage}
                 />
             )}
         </div>

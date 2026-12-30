@@ -42,13 +42,15 @@ export const chatMutations = {
 
         const formattedMessage = {
             ...message,
+            __typename: 'Message',
             createdAt: new Date(message.createdAt).toISOString(),
             editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
-            sender: mapUser(message.sender),
+            sender: { ...mapUser(message.sender), __typename: 'User' },
             replyTo: message.replyTo ? {
                 ...message.replyTo,
+                __typename: 'Message',
                 createdAt: new Date(message.replyTo.createdAt).toISOString(),
-                sender: mapUser(message.replyTo.sender),
+                sender: { ...mapUser(message.replyTo.sender), __typename: 'User' },
             } : null,
         };
 
@@ -189,7 +191,7 @@ export const chatMutations = {
         await chatService.toggleCanAddMembers(conversationId, requesterId, userId, canAddMembers);
         return { success: true, message: 'تنظیمات به‌روزرسانی شد.' };
     },
-        transferOwnership: async (_: any, { conversationId, newOwnerId }: any, context: any) => {
+    transferOwnership: async (_: any, { conversationId, newOwnerId }: any, context: any) => {
         const requesterId = requireAuth(context);
         await chatService.transferOwnership(conversationId, requesterId, newOwnerId);
         return { success: true, message: 'مالکیت گروه منتقل شد.' };
@@ -198,5 +200,40 @@ export const chatMutations = {
         const userId = requireAuth(context);
         await chatService.markConversationAsRead(conversationId, userId);
         return { success: true, message: 'چت خوانده شد.' };
+    },
+    forwardMessage: async (_: any, { messageId, targetConversationId }: any, context: any) => {
+        const userId = requireAuth(context);
+        const message = await chatService.forwardMessage(messageId, userId, targetConversationId);
+
+        const formattedMessage = {
+            ...message,
+            __typename: 'Message', // ✅
+            createdAt: new Date(message.createdAt).toISOString(),
+            editedAt: message.editedAt ? new Date(message.editedAt).toISOString() : null,
+            sender: { ...mapUser(message.sender), __typename: 'User' }, 
+            forwardedFrom: message.forwardedFrom ? { ...mapUser(message.forwardedFrom), __typename: 'User' } : null,
+            replyTo: null, // ✅ (چون پیام فورواردشده ریپلای نداره)
+        };
+
+        // ✅ ارسال پیام به Socket (به همه اعضای چت مقصد)
+        try {
+            const participants = await prisma.conversationParticipant.findMany({
+                where: { conversationId: targetConversationId },
+                select: { userId: true },
+            });
+            const io = getIO();
+            const payload = { conversationId: targetConversationId, message: formattedMessage };
+            for (const p of participants) {
+                io.to(`user:${p.userId}`).emit('chat:newMessage', payload);
+            }
+        } catch (err) {
+            console.error('Socket error:', err);
+        }
+
+        return {
+            success: true,
+            message: 'پیام فوروارد شد.',
+            messageData: formattedMessage,
+        };
     },
 };

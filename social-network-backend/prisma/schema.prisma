@@ -44,6 +44,7 @@ model User {
   messages            Message[]
   blocksInitiated     Block[] @relation("Blocker")
   blocksReceived      Block[] @relation("Blocked")
+forwardedMessages Message[] @relation("ForwardedFrom")
 }
 
 model Post {
@@ -298,6 +299,8 @@ model Message {
   replyToId   String?
   replyTo     Message?  @relation("Replies", fields: [replyToId], references: [id], onDelete: SetNull)
   replies     Message[] @relation("Replies")
+  forwardedFromId String?
+  forwardedFrom   User?   @relation("ForwardedFrom", fields: [forwardedFromId], references: [id], onDelete: SetNull)
 }
 
 model GroupInfo {

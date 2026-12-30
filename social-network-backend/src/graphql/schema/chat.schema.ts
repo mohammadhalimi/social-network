@@ -38,7 +38,8 @@ export const chatTypeDefs = `
     isEdited: Boolean!
     editedAt: String
     sender: UserBasic!
-     replyTo: Message
+    replyTo: Message
+    forwardedFrom: UserBasic
   }
 
   type ConversationParticipant {
@@ -101,6 +102,7 @@ export const chatTypeDefs = `
     blockUser(userId: ID!): BlockResponse!
     unblockUser(userId: ID!): BlockResponse!
     markConversationAsRead(conversationId: ID!): BlockResponse!
+    forwardMessage(messageId: ID!, targetConversationId: ID!): MessageResponse!
     
     # ✅ گروه‌ها
     createGroup(name: String!, description: String, avatar: String, memberIds: [ID!]!): ConversationResponse!

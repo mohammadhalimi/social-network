@@ -12,9 +12,17 @@ interface MessageListProps {
     onDelete?: (message: IMessage) => void;
     onReply?: (message: IMessage) => void;
     onJumpToReply?: (messageId: string) => void;
+    onForward?: (message: IMessage) => void;
 }
 
-export const MessageList = ({ messages, currentUserId, onEdit, onDelete, onReply, onJumpToReply }: MessageListProps) => {
+export const MessageList = ({ 
+    messages,
+    currentUserId,
+    onEdit,
+    onDelete,
+    onReply,
+    onJumpToReply,
+    onForward }: MessageListProps) => {
     const bottomRef = useRef<HTMLDivElement>(null);
 
     // ✅ اسکرول خودکار به پایین وقتی پیام جدید میاد
@@ -38,7 +46,8 @@ export const MessageList = ({ messages, currentUserId, onEdit, onDelete, onReply
                     senderAvatar={msg.sender.avatar}
                     onDelete={onDelete}
                     onReply={onReply}
-                     onJumpToReply={onJumpToReply}
+                    onJumpToReply={onJumpToReply}
+                    onForward={onForward}
                 />
             ))}
             <div ref={bottomRef} />

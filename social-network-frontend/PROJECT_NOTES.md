@@ -471,8 +471,9 @@ Improving readability and scalability.
 □ Media messages (image, video, voice)
 
 ## Last Updated
-2026-12-30 — Added Unread Count UI (Frontend):
-  - Added `MARK_CONVERSATION_AS_READ` mutation.
-  - `useChatRoom` marks conversation as read on open.
-  - `ConversationList` displays per-chat unread badge.
-  - `Header` and `BottomNav` display total unread badge.
+2026-12-30 — Added Message Forwarding UI (Frontend):
+  - Added `FORWARD_MESSAGE` mutation.
+  - Added Forward button in `MessageBubble` menu (for all message types).
+  - Created `ForwardModal` (select target conversation).
+  - Display "فوروارد شده از ..." on forwarded messages.
+  - Added `forwardingMessage` state in `useChatRoom`.
