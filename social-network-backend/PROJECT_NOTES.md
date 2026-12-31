@@ -435,6 +435,8 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - [x] `story-cleanup.service.test.ts`
 - [x] `story-media.service.test.ts`
 - [x] `upload.test.ts`
+- [x] `saved-post.service.test.ts` (4 tests, 100% coverage)
+- [x] `chat.service.test.ts` (49 tests, 95.9% coverage)
 
 ### Routes
 - [x] `post-media.route.test.ts`
@@ -595,6 +597,5 @@ Uploads: http://localhost:4000/uploads/...
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added Delete Conversation (Backend):
-  - Added `deleteConversation` service (soft/hard delete).
-  - Added `deleteConversation` mutation.
+2026-12-31 — Added Chat Service Tests (Backend):
+  - `chat.service.test.ts` (49 tests, 95.9% coverage).

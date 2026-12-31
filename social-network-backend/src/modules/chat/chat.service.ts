@@ -146,7 +146,7 @@ export class ChatService {
             create: { blockerId, blockedId },
         });
     }
-    async createGroup(ownerId: string, name: string, description?: string, avatar?: string, memberIds: string[] = []) {
+    async createGroup(ownerId: string, name: string, description?: string, avatar?: string | null, memberIds: string[] = []) {
         const conversation = await prisma.conversation.create({
             data: {
                 type: 'GROUP',
