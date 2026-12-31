@@ -489,6 +489,10 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 
 ### Chat Resolvers (Presentation)
 - [x] `chat.queries.test.ts` (18 tests — getConversations, getMessages, unreadCount, blockedByMe, pagination, formatting)
+### Chat Resolvers (Presentation)
+
+- [x] `chat.queries.test.ts` (18 tests — getConversations, getMessages, unreadCount, blockedByMe, pagination, formatting)
+- [x] `chat.mutations.test.ts` (33 tests — startPrivateChat, sendMessage, editMessage, deleteMessage, block/unblock, group management, forwardMessage, deleteConversation, socket emits)
 
 ### Try-Catch
 
@@ -600,5 +604,5 @@ Uploads: http://localhost:4000/uploads/...
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added Chat Queries Tests:
-  - `chat.queries.test.ts` (18 tests — getConversations, getMessages).
+2026-12-31 — Added Chat Mutations Tests:
+  - `chat.mutations.test.ts` (33 tests — all chat mutations + socket emits).
