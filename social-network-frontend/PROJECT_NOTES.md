@@ -342,6 +342,7 @@ story/
 - [x] `MessageList.test.tsx` (10 tests — empty state, bubbles, isMine, callbacks, auto-scroll)
 - [x] `MessageInput.test.tsx` (29 tests — send, reply, typing, file upload, voice recording)
 - [x] `MessageBubble.test.tsx` (39 tests — deleted UI, menu permissions, callbacks, forwardedFrom, replyTo, content types, timestamp, isEdited)
+- [x] `MemberItem.test.tsx` (21 tests — role badges, permissions, promote/demote/remove, toggleCanAdd, transfer ownership, menu/backdrop)
 
 ### GraphQL
 - [x] `post.queries.test.ts`
@@ -479,4 +480,5 @@ Improving readability and scalability.
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added MessageBubble Tests.
+2026-12-31 — Added MemberItem Tests:
+  - `MemberItem.test.tsx` (21 tests).
