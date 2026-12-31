@@ -337,6 +337,7 @@ story/
 - [x] `useNotifications.test.tsx` (10 tests, 100% coverage)
 - [x] `ViewPostModal.test.tsx` (16 tests, 80.59% coverage)
 - [x] `SavedPostsList.test.tsx` (4 tests)
+- [x] `ChatHeader.test.tsx` (15 tests — status, typing, group info, private menu/block)
 
 ### GraphQL
 - [x] `post.queries.test.ts`
@@ -474,5 +475,5 @@ Improving readability and scalability.
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added Chat Room Hook Tests:
-  - `useChatRoom.test.tsx` (33 tests — real-time chat hook).
+2026-12-31 — Added ChatHeader Tests:
+  - `ChatHeader.test.tsx` (15 tests).
