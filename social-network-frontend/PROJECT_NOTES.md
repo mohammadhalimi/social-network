@@ -489,5 +489,7 @@ Improving readability and scalability.
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added Chat GraphQL Tests:
-  - `chat.queries.test.ts` (27 tests).
+2026-12-31 — Added Messages Pages Tests:
+  - `ChatRoomPage.test.tsx` (34 tests)
+  - `MessagesPage.test.tsx` (2 tests)
+  - Total: 36 tests.
