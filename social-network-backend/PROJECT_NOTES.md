@@ -447,7 +447,7 @@ Instagram-like social network backend API, built with **Layered Architecture**.
 - [x] `profile.service.test.ts`
 
 ### Socket
-- [x] `socket/index.test.ts`
+- [x] `socket/index.test.ts` (27 tests — initializeSocket, connection/auth, multi-socket, chat:join/leave/typing, online status, disconnect, emitToUser, getIO)
 
 ### Helpers (Data Access)
 - [x] `checkStoryAccess.test.ts`
@@ -597,5 +597,5 @@ Uploads: http://localhost:4000/uploads/...
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added Chat Service Tests (Backend):
-  - `chat.service.test.ts` (49 tests, 95.9% coverage).
+2026-12-31 — Updated Socket tests:
+  - `socket/index.test.ts` (27 tests — online status, chat:join security, multi-socket, disconnect).

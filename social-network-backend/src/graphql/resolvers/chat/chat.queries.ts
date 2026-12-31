@@ -1,7 +1,7 @@
 // src/graphql/resolvers/chat/chat.queries.ts
 import prisma from '../../../lib/prisma';
-import { requireAuth } from '../try-catch/requireAuth';
 import { mapUser } from '../helpers/mapUser';
+import { requireAuth } from '../try-catch/requireAuth';
 
 export const chatQueries = {
     getConversations: async (_: any, { limit = 20, offset = 0 }: any, context: any) => {
