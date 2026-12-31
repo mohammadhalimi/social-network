@@ -346,6 +346,11 @@ story/
 - [x] `GroupInfoModal.test.tsx` (24 tests — role-based UI, save info, avatar upload, members, add member, leave group)
 - [x] `ForwardModal.test.tsx` (20 tests — visibility, query skip, loading/empty, PRIVATE/GROUP display, selection, forward action, errors, forwarding state)
 - [x] `GlobalListeners.test.tsx` (2 tests — calls hook, renders null)
+- [x] `AudioPlayer.test.tsx` (10 tests — play/pause, seek, metadata, progress, reset on src change)
+- [x] `EditMessageModal.test.tsx` (9 tests — visibility, initial value, save/cancel, validation, error)
+- [x] `AddMemberModal.test.tsx` (11 tests — visibility, loading/empty, filter existing, search, selection, add, error)
+- [x] `CreateGroupModal.test.tsx` (11 tests — visibility, form, follower filter/search, selection, create, router.push, errors)
+- [x] `ConversationList.test.tsx` (20 tests — loading/error/empty, PRIVATE/GROUP display, unread badge, active link, menu, delete soft/hard)
 
 ### GraphQL
 - [x] `post.queries.test.ts`
@@ -483,5 +488,10 @@ Improving readability and scalability.
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added GlobalListeners Tests:
-  - `GlobalListeners.test.tsx` (2 tests).
+2026-12-31 — Added 5 Chat Components Tests:
+  - `AudioPlayer.test.tsx` (10)
+  - `EditMessageModal.test.tsx` (9)
+  - `AddMemberModal.test.tsx` (11)
+  - `CreateGroupModal.test.tsx` (11)
+  - `ConversationList.test.tsx` (20)
+  - Total: 61 tests.
