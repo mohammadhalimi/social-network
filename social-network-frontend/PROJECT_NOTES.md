@@ -339,6 +339,7 @@ story/
 - [x] `SavedPostsList.test.tsx` (4 tests)
 - [x] `ChatHeader.test.tsx` (15 tests — status, typing, group info, private menu/block)
 - [x] `ChatBlockedBanner.test.tsx` (7 tests)
+- [x] `MessageList.test.tsx` (10 tests — empty state, bubbles, isMine, callbacks, auto-scroll)
 
 ### GraphQL
 - [x] `post.queries.test.ts`
@@ -476,5 +477,5 @@ Improving readability and scalability.
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added ChatBlockedBanner Tests:
-  - `ChatBlockedBanner.test.tsx` (7 tests).
+2026-12-31 — Added MessageList Tests:
+  - `MessageList.test.tsx` (10 tests).
