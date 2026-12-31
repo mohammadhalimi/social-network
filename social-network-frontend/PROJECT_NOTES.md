@@ -344,6 +344,7 @@ story/
 - [x] `MessageBubble.test.tsx` (39 tests — deleted UI, menu permissions, callbacks, forwardedFrom, replyTo, content types, timestamp, isEdited)
 - [x] `MemberItem.test.tsx` (21 tests — role badges, permissions, promote/demote/remove, toggleCanAdd, transfer ownership, menu/backdrop)
 - [x] `GroupInfoModal.test.tsx` (24 tests — role-based UI, save info, avatar upload, members, add member, leave group)
+- [x] `ForwardModal.test.tsx` (20 tests — visibility, query skip, loading/empty, PRIVATE/GROUP display, selection, forward action, errors, forwarding state)
 
 ### GraphQL
 - [x] `post.queries.test.ts`
@@ -481,5 +482,5 @@ Improving readability and scalability.
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added GroupInfoModal Tests:
-  - `GroupInfoModal.test.tsx` (24 tests).
+2026-12-31 — Added ForwardModal Tests:
+  - `ForwardModal.test.tsx` (20 tests).
