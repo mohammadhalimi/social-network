@@ -206,6 +206,7 @@ export const BottomNav = () => {
 
                 <Link
                     href="/messages"
+                    aria-label="پیام‌ها"
                     className={`
                         relative
                         flex

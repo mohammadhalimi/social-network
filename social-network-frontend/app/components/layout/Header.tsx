@@ -148,6 +148,7 @@ export const Header = () => {
                         </Link>
                         <Link
                             href="/messages"
+                            aria-label="پیام‌ها"
                             className={`
                             p-2
                             rounded-xl

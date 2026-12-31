@@ -3,6 +3,21 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ProfileHeader } from '../ProfileHeader';
 
+jest.mock('next/navigation', () => ({
+    useRouter: () => ({ push: jest.fn() }),
+}));
+
+jest.mock('@apollo/client/react', () => ({
+    useMutation: () => [jest.fn().mockResolvedValue({
+        data: { startPrivateChat: { success: true, conversation: { id: 'conv-1' } } },
+    }), { loading: false }],
+}));
+
+jest.mock('react-hot-toast', () => ({
+    __esModule: true,
+    default: { error: jest.fn(), success: jest.fn() },
+}));
+
 // ✅ mock useProfileHeader
 const mockUseProfileHeader = jest.fn();
 jest.mock('../ProfileHeader/useProfileHeader', () => ({
@@ -30,6 +45,11 @@ jest.mock('@/app/components/UserName/FollowButton', () => ({
 jest.mock('next/image', () => ({
     __esModule: true,
     default: ({ src, alt }: any) => <img src={src} alt={alt} />,
+}));
+
+const mockPush = jest.fn();
+jest.mock('next/navigation', () => ({
+    useRouter: () => ({ push: mockPush }),
 }));
 
 const mockUser = {

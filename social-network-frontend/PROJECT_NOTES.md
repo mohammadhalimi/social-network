@@ -489,7 +489,6 @@ Improving readability and scalability.
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added Messages Pages Tests:
-  - `ChatRoomPage.test.tsx` (34 tests)
-  - `MessagesPage.test.tsx` (2 tests)
-  - Total: 36 tests.
+2026-12-31 — Updated Header & BottomNav Tests:
+  - `Header.test.tsx` (23 tests — added messages badge + useQuery mock)
+  - `BottomNav.test.tsx` (31 tests — added messages link + badge)
