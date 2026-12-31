@@ -291,6 +291,7 @@ story/
 - [x] `useFollowerPagination.test.tsx`
 - [x] `useNotificationItem.test.tsx`
 - [x] `useStoryViewer.test.tsx`
+- [x] `useChatRoom.test.tsx` (33 tests — chat:join/leave, online status, typing, blockedBy/unblockedBy, message edited/deleted cache, handlers, cleanup)
 
 ### Components
 - [x] `CommentItem.test.tsx`
@@ -473,8 +474,5 @@ Improving readability and scalability.
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added Delete Conversation UI (Frontend):
-  - Added `DELETE_CONVERSATION` mutation.
-  - Added menu (three dots) to each conversation in `ConversationList`.
-  - Added `ConfirmModal` with hard delete checkbox.
-  - Updated `ConfirmModal` to accept `ReactNode` for `message`.
+2026-12-31 — Added Chat Room Hook Tests:
+  - `useChatRoom.test.tsx` (33 tests — real-time chat hook).
