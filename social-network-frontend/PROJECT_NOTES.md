@@ -358,8 +358,9 @@ story/
 - [x] `story.queries.test.ts` (all 8 operations)
 - [x] `auth.queries.test.ts`
 - [x] `profile.queries.test.ts`
+- [x] `chat.queries.test.ts` (27 tests — all queries & mutations structure: names, variables, selection sets)
 
-### Redux
+### Redux 
 - [x] `authSlice.test.ts`
 - [x] `themeSlice.test.ts`
 
@@ -488,10 +489,5 @@ Improving readability and scalability.
 □ AI-powered Feed (recommendation)
 
 ## Last Updated
-2026-12-31 — Added 5 Chat Components Tests:
-  - `AudioPlayer.test.tsx` (10)
-  - `EditMessageModal.test.tsx` (9)
-  - `AddMemberModal.test.tsx` (11)
-  - `CreateGroupModal.test.tsx` (11)
-  - `ConversationList.test.tsx` (20)
-  - Total: 61 tests.
+2026-12-31 — Added Chat GraphQL Tests:
+  - `chat.queries.test.ts` (27 tests).
